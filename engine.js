@@ -13,10 +13,14 @@ export class Game{
   observations(){const b=this.ball;return [b.x,b.y,b.vx,b.vy,this.right];}
   packet(){return encode(this.observations());}
   baseline(){const error=this.ball.y-PH/2-this.right;return error<-7?0:error>7?2:1;}
+  // Player 1: a rule-based opponent, tracking an incoming ball and recentring otherwise.
+  computerLeft(){const target=this.ball.vx<0?this.ball.y-PH/2:(H-PH)/2;
+    const error=target-this.left;return error<-9?0:error>9?2:1;}
+
   step(leftAction,rightAction){
     const b=this.ball;
     this.action=rightAction;
-    this.left=clamp(this.left+(leftAction-1)*260*STEP,0,H-PH);
+    this.left=clamp(this.left+(leftAction-1)*180*STEP,0,H-PH);
     this.right=clamp(this.right+(rightAction-1)*240*STEP,0,H-PH);
     const oldX=b.x;b.x+=b.vx*STEP;b.y+=b.vy*STEP;
     if(b.y<BR){b.y=2*BR-b.y;b.vy=Math.abs(b.vy);}

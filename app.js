@@ -29,9 +29,9 @@ function toggle(){
 function modeChanged(){
   stop();
   const mode=$('mode').value;
-  $('opponent-label').textContent={human:'PLAYER 2',baseline:'BROWSER',learned:'RL POLICY',fixed:'RL Q8.8',arduino:'ARDUINO',fpga:'DE10-LITE'}[mode];
-  $('right-keys').textContent=mode==='human'?'↑ / ↓':mode==='baseline'?'Rule-based':mode==='learned'?'Learned policy':mode==='fixed'?'Fixed-point policy':'UART action';
-  $('mode-help').textContent={human:'Use the arrow keys to control the right paddle.',baseline:'A simple ball-following controller, not reinforcement learning.',learned:'Current neural policy from the RL Training tab. Train or import first.',fixed:'Same RL network using signed Q8.8 fixed-point inference.',arduino:'Arduino receives five state values and returns an action over USB serial.',fpga:'DE10-Lite receives state via a 3.3 V USB-UART adapter and returns an action.'}[mode];
+  $('opponent-label').textContent={human:'PLAYER 2 · YOU',baseline:'PLAYER 2 · BROWSER',learned:'PLAYER 2 · RL POLICY',fixed:'PLAYER 2 · RL Q8.8',arduino:'PLAYER 2 · ARDUINO',fpga:'PLAYER 2 · DE10-LITE'}[mode];
+  $('right-keys').textContent=mode==='human'?'↑ / ↓ or W / S':mode==='baseline'?'Rule-based':mode==='learned'?'Learned policy':mode==='fixed'?'Fixed-point policy':'UART action';
+  $('mode-help').textContent={human:'Use the arrow keys or W/S to control Player 2 on the right. Player 1 is always the computer.',baseline:'A simple ball-following controller, not reinforcement learning.',learned:'Current neural policy from the RL Training tab. Train or import first.',fixed:'Same RL network using signed Q8.8 fixed-point inference.',arduino:'Arduino receives five state values and returns an action over USB serial.',fpga:'DE10-Lite receives state via a 3.3 V USB-UART adapter and returns an action.'}[mode];
   if(isExternal()&&!port)status('Serial disconnected — connect to play.');
 }
 function resetGame(resetScore){
@@ -92,7 +92,7 @@ async function disconnect(){
   }catch(e){error=e;}
   finally{reader=writer=port=readTask=writeTask=pending=null;closing=false;fault=false;buttons();status(error?'Disconnect warning: '+error.message:'Serial disconnected');log('INFO','Disconnected');}
 }
-function movement(up,down){return (keys.has(up)?-1:0)+(keys.has(down)?1:0)+1;}
+function humanMovement(){return ((keys.has('arrowup')||keys.has('w'))?-1:0)+((keys.has('arrowdown')||keys.has('s'))?1:0)+1;}
 function tick(){
   rl.tick();
   const now=performance.now();
@@ -101,9 +101,9 @@ function tick(){
     const mode=$('mode').value;
     if(isExternal()&&!connected()){stop();return;}
     if(isExternal())send();
-    const right=mode==='human'?movement('arrowup','arrowdown'):mode==='baseline'?game.baseline():mode==='learned'||mode==='fixed'?rl.choose(game,mode==='fixed'):serialAction;
+    const right=mode==='human'?humanMovement():mode==='baseline'?game.baseline():mode==='learned'||mode==='fixed'?rl.choose(game,mode==='fixed'):serialAction;
     const oldScore=game.score.join(',');
-    game.step(movement('w','s'),right);
+    game.step(game.computerLeft(),right);
     if(oldScore!==game.score.join(',')&&isExternal()){serialAction=1;if(pending)pending.discard=true;}
   }
 }

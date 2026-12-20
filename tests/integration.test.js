@@ -1,11 +1,11 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 test('app controls and bidirectional Web Serial mock',async()=>{
- Math.random=()=>.5;
+ let rngIndex=0;const firstServe=[.5,.1,.5,.2];Math.random=()=>firstServe[rngIndex++]??.5;
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  const elements=new Map();
  for(const [,id] of html.matchAll(/id="([^"]+)"/g))elements.set(id,{value:id==='mode'?'human':'',textContent:'',innerHTML:'',classList:{toggle(){}},disabled:false,scrollHeight:1});
- const context=new Proxy({},{get:(o,k)=>()=>{},set:(o,k,v)=>true});
+ const rects=[];const context=new Proxy({},{get:(o,k)=>k==='fillRect'?(...args)=>rects.push(args):()=>{},set:(o,k,v)=>true});
  for(const id of ['game','rl-game','reward-chart'])elements.get(id).getContext=()=>context;
  const handlers={};globalThis.document={getElementById:id=>elements.get(id),querySelectorAll:()=>[],addEventListener(){},activeElement:null};
  globalThis.window={addEventListener:(name,cb)=>handlers[name]=cb};
@@ -22,6 +22,8 @@ test('app controls and bidirectional Web Serial mock',async()=>{
  async function tick(){now+=20;intervals.get(20)();await flush();intervals.get(100)();}
  assert.ok(intervals.has(20));assert.match($('observations').innerHTML,/Ball X/);
  $('pause').onclick();handlers.keydown({key:'ArrowDown',preventDefault(){}});await tick();handlers.keyup({key:'ArrowDown'});assert.equal($('action').textContent,'DOWN');
+ globalThis.draw();assert.ok(rects.some(([x,y,w,h])=>x===20&&w===10&&h===70&&y<145),'left computer moved automatically');
+ assert.equal($('opponent-label').textContent,'PLAYER 2 · YOU');
  $('mode').value='baseline';$('mode').onchange();$('pause').onclick();await tick();
  $('mode').value='arduino';$('mode').onchange();$('pause').onclick();assert.match($('status').textContent,/Connect/);
  await $('connect').onclick();assert.equal(options.baudRate,115200);assert.equal(options.dataBits,8);

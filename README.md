@@ -1,4 +1,4 @@
-# FPGA Pong Lab V3 — Digital Circuit Design
+# FPGA Pong Lab V4 — Digital Circuit Design
 
 An original two-paddle browser game for experimenting with UART hardware controllers. No server, Python runtime, or game engine dependencies are needed after deployment.
 
@@ -13,8 +13,8 @@ python3 -m http.server 8000
 Open **http://localhost:8000/** in desktop Chrome or Edge. Stop the server with Ctrl+C. Do not double-click the HTML file: the modular JavaScript should be served over HTTP(S).
 
 1. Select **Human / keyboard**, click **Start game**.
-2. Left paddle: W / S. Right paddle: Up / Down arrow keys. On-screen buttons also work.
-3. Select **Browser baseline** to play against a simple rule-based opponent.
+2. Player 1 (left) is always a rule-based computer opponent. Player 2 (right): Up / Down arrow keys or W / S. The right-side on-screen buttons also work.
+3. Select **Browser baseline** to see the computer play another simple rule-based controller on the right.
 4. **Random serve** randomizes starting x, y and launch direction; **Reset score** clears scores. Mode changes pause the game so you can switch safely.
 
 Each control/physics tick is 20 ms (50 Hz target), independent of rendering. Browser timers are not hard real-time; a busy or background tab can slow updates. The game pauses when the tab is hidden.
@@ -47,7 +47,7 @@ Use a **3.3 V logic-level USB-to-UART adapter**; not genuine RS-232 and not 5 V 
 
 Use the official DE10-Lite board pinout and Quartus pin assignments to choose compatible GPIO pins and the correct 3.3 V I/O standard. Verify adapter logic levels before connecting. The USB programming connector is not automatically an application UART.
 
-Choose DE10-Lite / USB-UART in the web game. Connect serial, select the adapter, and start once the programmed FPGA is ready. FPGA RTL and pretrained policy weights are deliberately not supplied: those are the next course assignments.
+Choose DE10-Lite / USB-UART in the web game. Connect serial, select the adapter, and start once the programmed FPGA is ready. FPGA RTL is deliberately not supplied: it is the next course assignment. Sample trained weights are supplied in the samples folder, and new weights can be exported from the RL Training tab.
 
 ## 4. UART protocol (identical for either controller)
 
@@ -84,7 +84,7 @@ Origin top-left: x increases right, y increases down. Each value is rounded and 
 | `1\n` | STAY | 0 px |
 | `2\n` | DOWN | +4.8 px |
 
-The right paddle is clamped to 0–290 px. Left paddle uses 5.2 px per tick. Screen is 640×360, paddles 10×70, ball radius 6 px. Physics is defined in `engine.js`.
+The right paddle is clamped to 0–290 px. The computer-controlled left paddle uses 3.6 px per tick (180 px/s), tracks the ball while it moves toward the left, and recenters when it moves away. Its speed is deliberately below the right paddle’s 240 px/s. Screen is 640×360, paddles 10×70, ball radius 6 px. Physics is defined in `engine.js`.
 
 ## 5. Teaching milestones
 
@@ -94,12 +94,12 @@ The right paddle is clamped to 0–290 px. Left paddle uses 5.2 px per tick. Scr
 4. Implement a conventional ball-following controller. Verify the browser serial monitor and compare against the Arduino reference.
 5. Future actor implementation: 5 inputs → 4 ReLU neurons → 4 ReLU neurons → 3 logits. 48 weights and 11 biases = 59 trainable parameters. Choose argmax with a defined tie rule. Train first and test fixed-point behavior; do not assume the tiny architecture will win reliably. The FPGA must reproduce the training normalization exactly.
 
-## Reinforcement learning tab (new in V3)
+## Reinforcement learning tab (introduced in V3)
 
 1. Open **RL Training**. The preview shows the current best policy attempting incoming shots, using exactly the same observation encoding and 50 Hz physics as the game.
 2. Press **Start training** (default seed 42, 80 generations). The chart displays mean reward across candidates and the best reward on a 100-shot selection set. Pause and resume training if desired. Reset discards the current model.
 3. Press **Validate (3 × 500)**. Three fresh sets of incoming shots are evaluated without weight updates. Both floating-point and quantized policies must achieve at least 450/500 returns in each set. This is a return-rate criterion, not a match-winning criterion. Validation is independent of the training and selection sets. The validation seed is shown for reproducibility; repeated user validation creates a fresh set.
-4. Click **Play against trained policy**, then **Start game**. Use W/S to control the left paddle. In the right-paddle controller dropdown, choose either Trained RL policy (floating point) or Trained RL policy (Q8.8).
+4. Click **Play trained policy vs computer**, then **Start game**. Watch the trained right paddle compete against the computer-controlled left paddle. In the right-paddle controller dropdown, choose either Trained RL policy (floating point) or Trained RL policy (Q8.8).
 5. Export the policy JSON or signed 16-bit Q8.8 weights as a four-hex-digit word per line. Import a saved JSON policy to play or validate; Reset begins a new training run. The included sample policy is generated from seed 42 and 80 generations for convenience.
 
 ### Learning algorithm
@@ -124,7 +124,7 @@ The initial untrained policy returned 98/500 on set 1. The table is a reproducib
 
 ## 6. Test and troubleshooting
 
-Node 20 or later: run `npm test` in the project directory. No package install needed for these nine automated tests. They cover physics, packet framing, simulated serial exchanges, 50 fixed control ticks, timeout, disconnect, canceled connection, reset, invalid messages, tab navigation, policy training, fixed-point conversion, and three 500-shot independent validation sets. The integration test uses a mocked DOM and Web Serial streams.
+Node 20 or later: run `npm test` in the project directory. No package install needed for these ten automated tests. They cover autonomous left computer behavior, physics, packet framing, simulated serial exchanges, 50 fixed control ticks, timeout, disconnect, canceled connection, reset, invalid messages, tab navigation, policy training, fixed-point conversion, and three 500-shot independent validation sets. The integration test uses a mocked DOM and Web Serial streams.
 
 Optional real-browser test: install Playwright locally (`npm install --no-save playwright` and `npx playwright install chromium`), run the HTTP server from section 1, and in a separate terminal run `node tests/browser.test.cjs`. It uses a mock serial controller, not physical hardware. A full browser run was attempted during development but the sandbox Chromium executable was unavailable, so the browser test has not been verified end to end here. Actual Arduino/FPGA hardware and GitHub Pages deployment have not been tested.
 

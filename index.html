@@ -43,13 +43,14 @@
 </section>
 </div>
 <div id="rl-panel" role="tabpanel" aria-labelledby="tab-rl" hidden>
-  <div class="rl-heading"><div><h2>Reinforcement learning</h2><p class="muted">Train a tiny policy by rewarding successful paddle returns. No labels or programmed paddle strategy.</p></div><span class="chip">5 → 4 → 4 → 3 · 59 parameters</span></div>
+  <div class="rl-heading"><div><h2>Reinforcement learning</h2><p class="muted">Train the right paddle to beat Player 1. Edit the reward function to shape the learned behavior.</p></div><span class="chip">5 → 4 → 4 → 3 · 59 parameters</span></div>
   <div class="layout">
     <section class="card arena">
-      <div class="section-head"><div><h2>Learned policy preview</h2><p class="muted small">Incoming shots · 50 Hz · current best network</p></div><span class="tag" id="preview-action">STAY</span></div>
-      <canvas id="rl-game" width="640" height="360" aria-label="Live reinforcement learning policy playing incoming Pong shots"></canvas>
-      <div class="game-controls"><button id="preview-reset">New shot</button><button class="primary" id="play-trained">Play trained policy vs computer</button></div>
-      <div class="metrics"><div><span>Generations</span><strong id="gen">0</strong></div><div><span>Train episodes</span><strong id="episodes">0</strong></div><div><span>Selection returns</span><strong id="best-rate">—</strong></div><div><span>Best reward</span><strong id="best-reward">—</strong></div></div>
+      <div class="section-head"><div><h2>Learned policy preview</h2><p class="muted small">Full match · 50 Hz · current best network</p></div><span class="tag" id="preview-action">STAY</span></div>
+      <div class="preview-score"><span>COMPUTER <strong id="preview-left">0</strong></span><span id="preview-outcome">In play</span><span><strong id="preview-right">0</strong> RL POLICY</span></div>
+      <canvas id="rl-game" width="640" height="360" aria-label="Live reinforcement learning policy playing a Pong match"></canvas>
+      <div class="game-controls"><button id="preview-reset">New match</button><button class="primary" id="play-trained">Play trained policy vs computer</button></div>
+      <div class="metrics"><div><span>Generations</span><strong id="gen">0</strong></div><div><span>Training matches</span><strong id="episodes">0</strong></div><div><span>Selection wins</span><strong id="best-rate">—</strong></div><div><span>Best reward</span><strong id="best-reward">—</strong></div></div>
     </section>
     <aside>
       <section class="card controls"><h2>Training controls</h2>
@@ -57,9 +58,21 @@
         <label for="seed">Random seed</label><input id="seed" type="number" value="42" min="0" max="4294967295" step="1">
         <div class="actions"><button class="primary" id="train">Start training</button><button id="train-pause" disabled>Pause</button><button id="train-reset">Reset</button></div>
         <p id="train-status" class="muted small" role="status">Ready — untrained network.</p>
-        <p class="muted small">Evolutionary policy search · 32 candidates · 24 shots/candidate. The same network is reused for FPGA inference later.</p>
+        <p class="muted small">Evolutionary policy search · 24 candidates · 12 matches/candidate. The same network is reused for FPGA inference later.</p>
       </section>
-      <section class="card"><h2>Reward function</h2><div class="reward-row"><span>Successful return</span><strong class="positive">+1</strong></div><div class="reward-row"><span>Miss</span><strong>−1 to −2</strong></div><p class="muted small">A miss farther from the paddle center receives a larger penalty. Episodes end after a hit, miss, or timeout.</p></section>
+      <section class="card"><h2>Reward function</h2><p class="muted small">Set the bonus or penalty magnitude for each event. Penalties are subtracted.</p>
+        <div class="reward-fields">
+          <label for="reward-win">Win match <span>+</span></label><input id="reward-win" type="number" min="0" max="100" step="0.1" value="20">
+          <label for="reward-loss">Lose match <span>−</span></label><input id="reward-loss" type="number" min="0" max="100" step="0.1" value="15">
+          <label for="reward-score">Score a point <span>+</span></label><input id="reward-score" type="number" min="0" max="100" step="0.1" value="2">
+          <label for="reward-concede">Concede a point <span>−</span></label><input id="reward-concede" type="number" min="0" max="100" step="0.1" value="2">
+          <label for="reward-return">Successful return <span>+</span></label><input id="reward-return" type="number" min="0" max="100" step="0.1" value="0.1">
+          <label for="reward-timeout">Draw <span>−</span></label><input id="reward-timeout" type="number" min="0" max="100" step="0.1" value="8">
+        </div>
+        <button id="apply-rewards" class="primary">Apply rewards</button>
+        <p id="reward-status" class="muted small" role="status">Pause training to edit rewards, then continue with existing weights.</p>
+        <p class="muted small">Match: first to 3 points, or the leader after 40 simulated seconds. Ties are draws. Training speed is 1.0×.</p>
+      </section>
     </aside>
   </div>
   <section class="card monitor">
@@ -67,9 +80,9 @@
     <canvas id="reward-chart" width="960" height="300" aria-label="Reward history line chart"></canvas>
   </section>
   <section class="card monitor">
-    <div class="section-head"><div><h2>Validation and export</h2><p class="muted small">Three independent sets of 500 incoming shots each, with no training updates. Both floating-point and Q8.8 policies must reach 90% return rate in every set to pass.</p></div><button class="primary" id="validate">Validate (3 × 500)</button></div>
+    <div class="section-head"><div><h2>Validation and export</h2><p class="muted small">Three independent sets of 500 matches each. Both floating-point and Q8.8 policies must win at least 90% of matches in every set. Separate 500-shot return tests are also reported.</p></div><button class="primary" id="validate">Validate (3 × 500)</button></div>
     <p id="validation-status" role="status" class="muted">Not yet validated.</p>
-    <table><thead><tr><th>Set</th><th>Float returns</th><th>Q8.8 returns</th><th>Result</th></tr></thead><tbody id="validation-rows"></tbody></table>
+    <table><thead><tr><th>Set</th><th>Float wins</th><th>Q8.8 wins</th><th>Float returns</th><th>Q8.8 returns</th><th>Result</th></tr></thead><tbody id="validation-rows"></tbody></table>
     <div class="actions"><button id="export-policy">Download policy JSON</button><button id="export-weights">Download FPGA weights HEX</button><label class="file-label" for="import-policy">Import policy JSON</label><input id="import-policy" type="file" accept=".json,application/json"></div>
     <p class="muted small">Export includes the trained 59 weights and biases. Hardware mode still requires your own UART and inference RTL.</p>
   </section>

@@ -1,0 +1,104 @@
+{
+  "seed": 42,
+  "generations": 80,
+  "validationSeed": 20261220,
+  "rewards": {
+    "win": 20,
+    "loss": 15,
+    "score": 2,
+    "concede": 2,
+    "return": 0.1,
+    "timeout": 8
+  },
+  "initial": {
+    "wins": 0,
+    "losses": 500,
+    "draws": 0,
+    "trials": 500,
+    "rate": 0,
+    "reward": -20.87799999999994,
+    "returns": 410,
+    "scored": 8,
+    "conceded": 1498
+  },
+  "validation": [
+    {
+      "float": {
+        "wins": 317,
+        "losses": 65,
+        "draws": 118,
+        "trials": 500,
+        "rate": 0.634,
+        "reward": 10.672599999999976,
+        "returns": 3553,
+        "scored": 356,
+        "conceded": 76
+      },
+      "fixed": {
+        "wins": 314,
+        "losses": 69,
+        "draws": 117,
+        "trials": 500,
+        "rate": 0.628,
+        "reward": 10.404199999999973,
+        "returns": 3551,
+        "scored": 350,
+        "conceded": 81
+      },
+      "returnsFloat": 0.998,
+      "returnsFixed": 0.998
+    },
+    {
+      "float": {
+        "wins": 320,
+        "losses": 59,
+        "draws": 121,
+        "trials": 500,
+        "rate": 0.64,
+        "reward": 10.956599999999982,
+        "returns": 3553,
+        "scored": 354,
+        "conceded": 66
+      },
+      "fixed": {
+        "wins": 316,
+        "losses": 59,
+        "draws": 125,
+        "trials": 500,
+        "rate": 0.632,
+        "reward": 10.70919999999998,
+        "returns": 3556,
+        "scored": 348,
+        "conceded": 66
+      },
+      "returnsFloat": 0.998,
+      "returnsFixed": 0.998
+    },
+    {
+      "float": {
+        "wins": 319,
+        "losses": 45,
+        "draws": 136,
+        "trials": 500,
+        "rate": 0.638,
+        "reward": 11.152399999999982,
+        "returns": 3572,
+        "scored": 350,
+        "conceded": 49
+      },
+      "fixed": {
+        "wins": 318,
+        "losses": 46,
+        "draws": 136,
+        "trials": 500,
+        "rate": 0.636,
+        "reward": 11.090199999999985,
+        "returns": 3571,
+        "scored": 354,
+        "conceded": 51
+      },
+      "returnsFloat": 1,
+      "returnsFixed": 1
+    }
+  ]
+}

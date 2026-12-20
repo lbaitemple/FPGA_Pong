@@ -41,9 +41,14 @@ test('app controls and bidirectional Web Serial mock',async()=>{
  globalThis.draw();assert.equal($('score-left').textContent,0);
  $('tab-rl').onclick();assert.equal($('rl-panel').hidden,false);assert.equal($('game-panel').hidden,true);
  $('seed').value='42';$('generations').value='2';$('train').onclick();
- for(let i=0;i<100&&$('train').disabled;i++)await new Promise(r=>setTimeout(r,10));
+ for(let i=0;i<2000&&$('train').disabled;i++)await new Promise(r=>setTimeout(r,10));
  assert.equal($('gen').textContent,2);assert.match($('train-status').textContent,/complete/);
- $('validate').onclick();for(let i=0;i<100&&$('validate').disabled;i++)await new Promise(r=>setTimeout(r,10));
+ $('reward-win').value='40';$('reward-win').oninput();assert.equal($('train').disabled,true);
+ $('apply-rewards').onclick();assert.match($('reward-status').textContent,/Applied/);assert.equal($('gen').textContent,2);
+ $('generations').value='1';$('train').onclick();
+ for(let i=0;i<2000&&$('train').disabled;i++)await new Promise(r=>setTimeout(r,10));
+ assert.equal($('gen').textContent,3);
+ $('validate').onclick();for(let i=0;i<2000&&$('validate').disabled;i++)await new Promise(r=>setTimeout(r,10));
  assert.equal(($('validation-rows').innerHTML.match(/<tr>/g)||[]).length,3);
  $('play-trained').onclick();assert.equal($('mode').value,'learned');assert.equal($('game-panel').hidden,false);
  $('pause').onclick();await tick();assert.match($('action').textContent,/UP|STAY|DOWN/);

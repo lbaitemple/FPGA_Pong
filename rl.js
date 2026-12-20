@@ -82,3 +82,66 @@ export class Trainer{
 }
 export function policyFile(weights){return {format:'fpga-pong-policy-v1',algorithm:'evolutionary episodic RL',shape:SHAPE,activation:'relu',actionOrder:['UP','STAY','DOWN'],input:'UART q / 127.5 - 1',layout:'for each layer: neuron-major weights then biases',weights:weights.slice(),q8_8:fixedWeights(weights),fractionalBits:8};}
 export function parsePolicy(obj){if(obj?.format!=='fpga-pong-policy-v1'||JSON.stringify(obj.shape)!==JSON.stringify(SHAPE)||!Array.isArray(obj.weights)||obj.weights.length!==PARAMS||!obj.weights.every(v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=128))throw new Error('Expected valid 5–4–4–3 Pong policy JSON');return obj.weights.slice();}
+
+// Match mode: reward the right-paddle policy for beating the live game's left computer.
+export const MATCH_POINTS=3,MATCH_LIMIT=2000;
+export const DEFAULT_REWARDS=Object.freeze({win:20,loss:15,score:2,concede:2,return:.1,timeout:8});
+export function matchReward(settings,{returns=0,scored=0,conceded=0,outcome='ongoing'}={}){
+  return settings.return*returns+settings.score*scored-settings.concede*conceded+
+    (outcome==='win'?settings.win:outcome==='loss'?-settings.loss:outcome==='draw'?-settings.timeout:0);
+}
+export function matchOutcome(g,ticks){
+  if(g.score[1]>=MATCH_POINTS)return 'win';
+  if(g.score[0]>=MATCH_POINTS)return 'loss';
+  return ticks>=MATCH_LIMIT?(g.score[1]>g.score[0]?'win':g.score[1]<g.score[0]?'loss':'draw'):'ongoing';
+}
+export function match(weights,seed,fixed=false,rewards=DEFAULT_REWARDS){
+  const g=new Game(seeded(seed)),q=fixed?fixedWeights(weights):null;let returns=0,steps=0,outcome='ongoing';
+  while(outcome==='ongoing'){
+    const oldVx=g.ball.vx,leftScore=g.score[0],rightScore=g.score[1];
+    const a=fixed?argmax(fixedLogits(q,inputs(g))):action(weights,g);
+    g.step(g.computerLeft(),a);steps++;
+    if(g.score[0]===leftScore&&g.score[1]===rightScore&&oldVx>0&&g.ball.vx<0)returns++;
+    outcome=matchOutcome(g,steps);
+  }
+  return {outcome,steps,returns,scored:g.score[1],conceded:g.score[0],reward:matchReward(rewards,{returns,scored:g.score[1],conceded:g.score[0],outcome})};
+}
+export function evaluateMatches(weights,seeds,fixed=false,rewards=DEFAULT_REWARDS){
+  let wins=0,losses=0,draws=0,total=0,returns=0,scored=0,conceded=0;
+  for(const seed of seeds){
+    const m=match(weights,seed,fixed,rewards);
+    wins+=m.outcome==='win';losses+=m.outcome==='loss';draws+=m.outcome==='draw';total+=m.reward;returns+=m.returns;scored+=m.scored;conceded+=m.conceded;
+  }
+  return {wins,losses,draws,trials:seeds.length,rate:wins/seeds.length,reward:total/seeds.length,returns,scored,conceded};
+}
+export class MatchTrainer{
+  constructor(seed=42,rewards=DEFAULT_REWARDS,initial=null){
+    this.random=seeded(seed);this.generation=0;this.episodes=0;this.rewards={...rewards};
+    this.best=initial?initial.slice():randomPolicy(this.random);this.selectionSeeds=seedList(this.random,60);
+    this.bestResult=evaluateMatches(this.best,this.selectionSeeds,false,this.rewards);
+    this.elites=[this.best];this.history=[];this.sigma=.28;
+  }
+  reviseRewards(rewards){
+    this.rewards={...rewards};
+    const candidates=[this.best,...this.elites].map(w=>({w,...evaluateMatches(w,this.selectionSeeds,false,this.rewards)})).sort((a,b)=>b.reward-a.reward);
+    this.bestResult=evaluateMatches(this.best,this.selectionSeeds,false,this.rewards);
+    this.elites=candidates.slice(0,5).map(c=>c.w);
+    this.history=[];this.sigma=.28;
+  }
+  step(population=24,episodes=12){
+    const r=this.random,seeds=seedList(r,episodes),candidates=[this.best,...this.elites];
+    while(candidates.length<population){
+      const base=this.elites[Math.floor(r()*this.elites.length)],sigma=r()<.15?this.sigma*2:this.sigma;
+      candidates.push(r()<.04?randomPolicy(r):base.map(v=>Math.max(-12,Math.min(12,v+normal(r)*sigma))));
+    }
+    const ranked=candidates.map(w=>({w,...evaluateMatches(w,seeds,false,this.rewards)})).sort((a,b)=>b.reward-a.reward);
+    this.episodes+=ranked.length*episodes;this.elites=ranked.slice(0,5).map(v=>v.w);
+    for(const candidate of ranked.slice(0,2)){
+      const result=evaluateMatches(candidate.w,this.selectionSeeds,false,this.rewards);
+      if(result.reward>this.bestResult.reward){this.best=candidate.w.slice();this.bestResult=result;}
+    }
+    this.generation++;this.sigma=Math.max(.035,.28*Math.pow(.985,this.generation));
+    const point={generation:this.generation,reward:ranked.reduce((a,b)=>a+b.reward,0)/ranked.length,bestReward:this.bestResult.reward,rate:this.bestResult.rate};
+    this.history.push(point);return point;
+  }
+}

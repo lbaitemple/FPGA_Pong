@@ -23,3 +23,26 @@ test('seed 42 trains and independently validates floating and fixed point at >=9
    assert.ok(f.rate>=.9&&q.rate>=.9);
  }
 });
+import {MatchTrainer,matchReward,matchOutcome,DEFAULT_REWARDS,MATCH_LIMIT,match,evaluateMatches} from '../rl.js';
+import {Game} from '../engine.js';
+test('editable match reward pays the terminal win and penalizes loss/draw',()=>{
+ const e={returns:10,scored:3,conceded:1,outcome:'win'};
+ assert.equal(matchReward(DEFAULT_REWARDS,e),25);
+ assert.equal(matchReward({...DEFAULT_REWARDS,win:40},e),45);
+ assert.equal(matchReward(DEFAULT_REWARDS,{outcome:'loss'}),-15);
+ assert.equal(matchReward(DEFAULT_REWARDS,{outcome:'draw'}),-8);
+ const g=new Game(()=>.5);g.score=[1,2];
+ assert.equal(matchOutcome(g,MATCH_LIMIT-1),'ongoing');assert.equal(matchOutcome(g,MATCH_LIMIT),'win');
+ g.score=[2,2];assert.equal(matchOutcome(g,MATCH_LIMIT),'draw');
+ g.score=[3,2];assert.equal(matchOutcome(g,4),'loss');
+});
+test('reward revision keeps current weights and generation, recalculates reward, and resumes training',()=>{
+ const t=new MatchTrainer(42);t.step(8,4);
+ const prior=t.best.slice(),generation=t.generation;
+ t.reviseRewards({...DEFAULT_REWARDS,win:40,loss:30});
+ assert.deepEqual(t.best,prior);assert.equal(t.generation,generation);assert.equal(t.history.length,0);assert.equal(t.rewards.win,40);
+ assert.equal(t.bestResult.reward,evaluateMatches(prior,t.selectionSeeds,false,t.rewards).reward);
+ t.step(8,4);assert.equal(t.generation,generation+1);
+ const result=match(t.best,90,false,t.rewards);
+ assert.equal(result.reward,matchReward(t.rewards,result));
+});

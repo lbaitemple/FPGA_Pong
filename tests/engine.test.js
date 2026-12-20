@@ -15,3 +15,12 @@ test('left computer moves autonomously toward incoming shots and recenters on ou
  for(let i=0;i<12;i++)g.step(g.computerLeft(),1);
  assert.ok(Math.abs(g.left-start)<=9);
 });
+test('ball speed changes travel and observed velocities, not paddle movement or the 50 Hz tick',()=>{
+ const g=new Game(()=>.5);g.ball={x:300,y:100,vx:220,vy:0};let x=g.ball.x,y=g.right;
+ g.setSpeedScale(3);g.step(1,2);assert.ok(Math.abs(g.ball.x-x-13.2)<1e-7);assert.ok(Math.abs(g.right-y-4.8)<1e-7);
+ assert.equal(g.observations()[2],660);assert.equal(g.packet().split(',')[2],'255');
+ x=g.ball.x;g.setSpeedScale(.5);g.step(1,1);assert.ok(Math.abs(g.ball.x-x-2.2)<1e-7);
+ g.serve();assert.equal(g.speedScale,.5);g.reset();assert.equal(g.speedScale,.5);
+ g.setSpeedScale(10);assert.equal(g.speedScale,3);g.setSpeedScale(NaN);assert.equal(g.speedScale,3);
+ g.ball={x:602,y:g.right+35,vx:220,vy:0};g.step(1,1);assert.ok(g.ball.vx<0);assert.equal(g.rally,1);
+});

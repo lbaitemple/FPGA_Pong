@@ -24,6 +24,8 @@ test('app controls and bidirectional Web Serial mock',async()=>{
  $('pause').onclick();handlers.keydown({key:'ArrowDown',preventDefault(){}});await tick();handlers.keyup({key:'ArrowDown'});assert.equal($('action').textContent,'DOWN');
  globalThis.draw();assert.ok(rects.some(([x,y,w,h])=>x===20&&w===10&&h===70&&y<145),'left computer moved automatically');
  assert.equal($('opponent-label').textContent,'PLAYER 2 · YOU');
+ $('ball-speed').value='2.5';$('ball-speed').oninput();assert.equal($('speed-value').textContent,'2.5×');
+ $('ball-speed').value='1';$('ball-speed').oninput();assert.equal($('speed-value').textContent,'1.0×');
  $('mode').value='baseline';$('mode').onchange();$('pause').onclick();await tick();
  $('mode').value='arduino';$('mode').onchange();$('pause').onclick();assert.match($('status').textContent,/Connect/);
  await $('connect').onclick();assert.equal(options.baudRate,115200);assert.equal(options.dataBits,8);

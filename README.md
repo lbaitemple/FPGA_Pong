@@ -1,4 +1,4 @@
-# FPGA Pong Lab V4 — Digital Circuit Design
+# FPGA Pong Lab V5 — Digital Circuit Design
 
 An original two-paddle browser game for experimenting with UART hardware controllers. No server, Python runtime, or game engine dependencies are needed after deployment.
 
@@ -15,7 +15,8 @@ Open **http://localhost:8000/** in desktop Chrome or Edge. Stop the server with 
 1. Select **Human / keyboard**, click **Start game**.
 2. Player 1 (left) is always a rule-based computer opponent. Player 2 (right): Up / Down arrow keys or W / S. The right-side on-screen buttons also work.
 3. Select **Browser baseline** to see the computer play another simple rule-based controller on the right.
-4. **Random serve** randomizes starting x, y and launch direction; **Reset score** clears scores. Mode changes pause the game so you can switch safely.
+4. Adjust **Ball speed** from 0.5× to 3.0× (default 1.0×) while playing. The ball speeds up immediately; paddle speeds and the 50 Hz control loop remain unchanged. The slider setting persists across serves and score resets.
+5. **Random serve** randomizes starting x, y and launch direction; **Reset score** clears scores. Mode changes pause the game so you can switch safely.
 
 Each control/physics tick is 20 ms (50 Hz target), independent of rendering. Browser timers are not hard real-time; a busy or background tab can slow updates. The game pauses when the tab is hidden.
 
@@ -76,7 +77,7 @@ That example is 19 ASCII characters including LF. Maximum request is 20 bytes; a
 | 3 | Ball velocity y | −300 to +300 px/s |
 | 4 | Right paddle y (top edge) | 0–290 pixels |
 
-Origin top-left: x increases right, y increases down. Each value is rounded and clipped using `q = round(255 * clamp((v-min)/(max-min), 0, 1))`. The raw ball can briefly exceed bounds on a miss.
+Origin top-left: x increases right, y increases down. Each value is rounded and clipped using `q = round(255 * clamp((v-min)/(max-min), 0, 1))`. The raw ball can briefly exceed bounds on a miss. With the V5 speed slider, the raw velocity values are actual scaled velocities; the fixed UART velocity range remains ±300 px/s for backward compatibility. At higher ball speeds, velocity bytes may saturate at 0 or 255. The pretrained RL policy and validation retain the original 1.0× environment; performance is not guaranteed at other speeds.
 
 | Response | Action | Right paddle displacement per tick |
 |---|---|---|
@@ -124,7 +125,7 @@ The initial untrained policy returned 98/500 on set 1. The table is a reproducib
 
 ## 6. Test and troubleshooting
 
-Node 20 or later: run `npm test` in the project directory. No package install needed for these ten automated tests. They cover autonomous left computer behavior, physics, packet framing, simulated serial exchanges, 50 fixed control ticks, timeout, disconnect, canceled connection, reset, invalid messages, tab navigation, policy training, fixed-point conversion, and three 500-shot independent validation sets. The integration test uses a mocked DOM and Web Serial streams.
+Node 20 or later: run `npm test` in the project directory. No package install needed for these eleven automated tests. They cover autonomous left computer behavior, live ball speed scaling, physics, packet framing, simulated serial exchanges, 50 fixed control ticks, timeout, disconnect, canceled connection, reset, invalid messages, tab navigation, policy training, fixed-point conversion, and three 500-shot independent validation sets. The integration test uses a mocked DOM and Web Serial streams.
 
 Optional real-browser test: install Playwright locally (`npm install --no-save playwright` and `npx playwright install chromium`), run the HTTP server from section 1, and in a separate terminal run `node tests/browser.test.cjs`. It uses a mock serial controller, not physical hardware. A full browser run was attempted during development but the sandbox Chromium executable was unavailable, so the browser test has not been verified end to end here. Actual Arduino/FPGA hardware and GitHub Pages deployment have not been tested.
 

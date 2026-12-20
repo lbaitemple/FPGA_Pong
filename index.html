@@ -16,6 +16,12 @@
 <div class="scoreboard"><div><span>PLAYER 1 · COMPUTER</span><strong id="score-left">0</strong><small>Automatic opponent</small></div><div class="center-score"><span>RALLY</span><strong id="rally">0</strong><small id="game-state">Ready to play</small></div><div><span id="opponent-label">PLAYER 2 · YOU</span><strong id="score-right">0</strong><small id="right-keys">↑ / ↓ or W / S</small></div></div>
 <canvas id="game" width="640" height="360" aria-label="Paddle ball game: left and right paddles bounce a moving ball"></canvas>
 <div class="game-controls"><button class="primary" id="pause">Start game</button><button id="serve">Random serve</button><button id="reset">Reset score</button></div>
+<div class="speed-control">
+  <div class="speed-heading"><label for="ball-speed">Ball speed</label><output id="speed-value" for="ball-speed">1.0×</output></div>
+  <input id="ball-speed" type="range" min="0.5" max="3" step="0.1" value="1" aria-label="Ball speed multiplier">
+  <div class="speed-labels"><span>0.5× Slow</span><span>3.0× Fast</span></div>
+  <p class="muted small">Paddles and UART stay at 50 Hz. RL training uses 1.0×; faster balls may exceed the UART velocity range.</p>
+</div>
 <div class="touch-controls"><span class="muted small">Player 2 manual controls</span><div><button data-key="arrowup" aria-label="Right paddle up">↑</button><button data-key="arrowdown" aria-label="Right paddle down">↓</button></div></div>
 </section>
 <aside>

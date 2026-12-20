@@ -129,6 +129,11 @@ function telemetry(){
   if(dirty){$('log').textContent=lines.length?lines.join('\n'):'No serial messages.';$('log').scrollTop=$('log').scrollHeight;dirty=false;}
 }
 $('connect').onclick=connect;$('disconnect').onclick=disconnect;$('mode').onchange=modeChanged;
+$('ball-speed').oninput=()=>{
+  const speed=game.setSpeedScale(Number($('ball-speed').value));
+  $('speed-value').textContent=speed.toFixed(1)+'×';
+  telemetry();
+};
 $('pause').onclick=toggle;$('serve').onclick=()=>resetGame(false);$('reset').onclick=()=>resetGame(true);
 $('clear-log').onclick=()=>{lines=[];tx=rx=bad=0;txTimes=[];dirty=true;};
 window.addEventListener('keydown',e=>{

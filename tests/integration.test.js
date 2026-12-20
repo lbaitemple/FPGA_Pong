@@ -1,0 +1,38 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+test('app controls and bidirectional Web Serial mock',async()=>{
+ Math.random=()=>.5;
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const elements=new Map();
+ for(const [,id] of html.matchAll(/id="([^"]+)"/g))elements.set(id,{value:id==='mode'?'human':'',textContent:'',innerHTML:'',classList:{toggle(){}},disabled:false,scrollHeight:1});
+ const context=new Proxy({},{get:(o,k)=>()=>{},set:(o,k,v)=>true});
+ elements.get('game').getContext=()=>context;
+ const handlers={};globalThis.document={getElementById:id=>elements.get(id),querySelectorAll:()=>[],addEventListener(){},activeElement:null};
+ globalThis.window={addEventListener:(name,cb)=>handlers[name]=cb};
+ globalThis.requestAnimationFrame=cb=>{globalThis.draw=cb;};
+ const intervals=new Map();globalThis.setInterval=(fn,time)=>{intervals.set(time,fn);};
+ let now=0;Object.defineProperty(globalThis,'performance',{value:{now:()=>now},configurable:true});
+ let stream,replies=true;const packets=[];let options,closed=false;
+ const port={async open(opts){options=opts;this.readable=new ReadableStream({start(c){stream=c;}});this.writable=new WritableStream({write(data){packets.push(new TextDecoder().decode(data));if(replies){stream.enqueue(new TextEncoder().encode('0'));stream.enqueue(new TextEncoder().encode('\n'));}}});},async close(){closed=true;}};
+ const serial={requestPort:async()=>port,addEventListener(){}};
+ Object.defineProperty(globalThis,'navigator',{value:{serial},configurable:true});
+ await import('../app.js');
+ const $=id=>elements.get(id);
+ const flush=()=>new Promise(r=>setImmediate(r));
+ async function tick(){now+=20;intervals.get(20)();await flush();intervals.get(100)();}
+ assert.ok(intervals.has(20));assert.match($('observations').innerHTML,/Ball X/);
+ $('pause').onclick();handlers.keydown({key:'ArrowDown',preventDefault(){}});await tick();handlers.keyup({key:'ArrowDown'});assert.equal($('action').textContent,'DOWN');
+ $('mode').value='baseline';$('mode').onchange();$('pause').onclick();await tick();
+ $('mode').value='arduino';$('mode').onchange();$('pause').onclick();assert.match($('status').textContent,/Connect/);
+ await $('connect').onclick();assert.equal(options.baudRate,115200);assert.equal(options.dataBits,8);
+ $('pause').onclick();for(let i=0;i<50;i++)await tick();
+ assert.equal(packets.length,50);assert.equal($('rx-count').textContent,50);assert.equal($('rate').textContent,'50 Hz');assert.equal($('action').textContent,'UP');
+ assert.ok(packets.every(s=>/^\d+,\d+,\d+,\d+,\d+\n$/.test(s)&&s.trim().split(',').every(v=>+v>=0&&+v<=255)));
+ stream.enqueue(new TextEncoder().encode('9\n'));await flush();intervals.get(100)();assert.equal($('bad-count').textContent,1);
+ $('mode').value='fpga';$('mode').onchange();$('pause').onclick();await tick();await tick();await tick();assert.equal($('action').textContent,'UP');
+ replies=false;for(let i=0;i<12;i++)await tick();assert.match($('status').textContent,/No action reply/);assert.equal($('action').textContent,'STAY');assert.equal($('pause').textContent,'Start game');
+ await $('disconnect').onclick();assert.ok(closed);assert.equal($('status').textContent,'Serial disconnected');
+ serial.requestPort=async()=>{throw new DOMException('Canceled','NotFoundError');};await $('connect').onclick();assert.match($('status').textContent,/No port selected/);
+ $('mode').value='human';$('mode').onchange();$('reset').onclick();$('clear-log').onclick();intervals.get(100)();assert.equal($('tx-count').textContent,0);
+ globalThis.draw();assert.equal($('score-left').textContent,0);
+});

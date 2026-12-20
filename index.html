@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPGA Pong Lab</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+<header><div><p class="eyebrow">DIGITAL CIRCUIT DESIGN LAB</p><h1>FPGA Pong Lab</h1><p class="subtitle">Play, observe, and control a paddle with your own hardware.</p></div><span class="chip"><span class="dot"></span> 50 Hz control</span></header>
+<div class="layout">
+<section class="card arena" aria-label="Game">
+<div class="scoreboard"><div><span>PLAYER 1</span><strong id="score-left">0</strong><small>W / S</small></div><div class="center-score"><span>RALLY</span><strong id="rally">0</strong><small id="game-state">Ready to play</small></div><div><span id="opponent-label">PLAYER 2</span><strong id="score-right">0</strong><small id="right-keys">↑ / ↓</small></div></div>
+<canvas id="game" width="640" height="360" aria-label="Paddle ball game: left and right paddles bounce a moving ball"></canvas>
+<div class="game-controls"><button class="primary" id="pause">Start game</button><button id="serve">Random serve</button><button id="reset">Reset score</button></div>
+<div class="touch-controls"><div><button data-key="w" aria-label="Left paddle up">W ↑</button><button data-key="s" aria-label="Left paddle down">S ↓</button></div><div><button data-key="arrowup" aria-label="Right paddle up">↑</button><button data-key="arrowdown" aria-label="Right paddle down">↓</button></div></div>
+</section>
+<aside>
+<section class="card controls"><h2>Right paddle controller</h2><label for="mode">Control mode</label><select id="mode"><option value="human">Human / keyboard</option><option value="baseline">Browser baseline (rule-based)</option><option value="arduino">Arduino / USB serial</option><option value="fpga">DE10-Lite / USB-UART</option></select>
+<p id="mode-help" class="muted">Use the arrow keys to control the right paddle.</p>
+<div class="serial-status"><span class="dot" id="serial-dot"></span><span id="status" role="status">Serial disconnected</span></div>
+<div class="actions"><button id="connect">Connect serial</button><button id="disconnect" disabled>Disconnect</button></div>
+<p class="muted small">115200 baud · 8-N-1 · Desktop Chrome / Edge, HTTPS or localhost</p>
+</section>
+<section class="card"><div class="section-head"><h2>Live observations</h2><span class="tag">0–255</span></div>
+<table><thead><tr><th>State</th><th>Raw</th><th>UART</th></tr></thead><tbody id="observations"></tbody></table>
+<div class="action-display"><span>RIGHT PADDLE ACTION</span><strong id="action">STAY</strong><span id="action-code">1</span></div></section>
+</aside>
+</div>
+<section class="card monitor"><div class="section-head"><div><h2>Serial monitor</h2><p class="muted small">Five decimal bytes out, one action code back. Newline terminates each message.</p></div><button id="clear-log">Clear</button></div>
+<div class="metrics"><div><span>TX packets</span><strong id="tx-count">0</strong></div><div><span>RX actions</span><strong id="rx-count">0</strong></div><div><span>Invalid replies</span><strong id="bad-count">0</strong></div><div><span>TX rate</span><strong id="rate">0 Hz</strong></div></div>
+<div class="packet"><span>NEXT STATE PACKET</span><code id="packet"></code></div>
+<pre id="log" aria-label="Live serial message history" tabindex="0">Connect a controller to begin.</pre>
+</section>
+<footer>Input order: ball x, ball y, velocity x, velocity y, right paddle y. Action: 0 = UP, 1 = STAY, 2 = DOWN. <a href="README.md">Protocol &amp; deployment guide</a></footer>
+</main>
+</body></html>

@@ -1,3 +1,4 @@
+import {initRL} from './rl-ui.js';
 import {Game,W,H,PH,BR,PERIOD,ACTIONS,ReplyParser} from './engine.js';
 const $=id=>document.getElementById(id);
 const game=new Game(),ctx=$('game').getContext('2d'),keys=new Set();
@@ -28,9 +29,9 @@ function toggle(){
 function modeChanged(){
   stop();
   const mode=$('mode').value;
-  $('opponent-label').textContent={human:'PLAYER 2',baseline:'BROWSER',arduino:'ARDUINO',fpga:'DE10-LITE'}[mode];
-  $('right-keys').textContent=mode==='human'?'↑ / ↓':mode==='baseline'?'Rule-based':'UART action';
-  $('mode-help').textContent={human:'Use the arrow keys to control the right paddle.',baseline:'A simple ball-following controller, not reinforcement learning.',arduino:'Arduino receives five state values and returns an action over USB serial.',fpga:'DE10-Lite receives state via a 3.3 V USB-UART adapter and returns an action.'}[mode];
+  $('opponent-label').textContent={human:'PLAYER 2',baseline:'BROWSER',learned:'RL POLICY',fixed:'RL Q8.8',arduino:'ARDUINO',fpga:'DE10-LITE'}[mode];
+  $('right-keys').textContent=mode==='human'?'↑ / ↓':mode==='baseline'?'Rule-based':mode==='learned'?'Learned policy':mode==='fixed'?'Fixed-point policy':'UART action';
+  $('mode-help').textContent={human:'Use the arrow keys to control the right paddle.',baseline:'A simple ball-following controller, not reinforcement learning.',learned:'Current neural policy from the RL Training tab. Train or import first.',fixed:'Same RL network using signed Q8.8 fixed-point inference.',arduino:'Arduino receives five state values and returns an action over USB serial.',fpga:'DE10-Lite receives state via a 3.3 V USB-UART adapter and returns an action.'}[mode];
   if(isExternal()&&!port)status('Serial disconnected — connect to play.');
 }
 function resetGame(resetScore){
@@ -93,13 +94,14 @@ async function disconnect(){
 }
 function movement(up,down){return (keys.has(up)?-1:0)+(keys.has(down)?1:0)+1;}
 function tick(){
+  rl.tick();
   const now=performance.now();
   if(pending&&now-pending.at>200&&!fault&&!closing){fail('No action reply within 200 ms');}
   if(running){
     const mode=$('mode').value;
     if(isExternal()&&!connected()){stop();return;}
     if(isExternal())send();
-    const right=mode==='human'?movement('arrowup','arrowdown'):mode==='baseline'?game.baseline():serialAction;
+    const right=mode==='human'?movement('arrowup','arrowdown'):mode==='baseline'?game.baseline():mode==='learned'||mode==='fixed'?rl.choose(game,mode==='fixed'):serialAction;
     const oldScore=game.score.join(',');
     game.step(movement('w','s'),right);
     if(oldScore!==game.score.join(',')&&isExternal()){serialAction=1;if(pending)pending.discard=true;}
@@ -130,7 +132,7 @@ $('connect').onclick=connect;$('disconnect').onclick=disconnect;$('mode').onchan
 $('pause').onclick=toggle;$('serve').onclick=()=>resetGame(false);$('reset').onclick=()=>resetGame(true);
 $('clear-log').onclick=()=>{lines=[];tx=rx=bad=0;txTimes=[];dirty=true;};
 window.addEventListener('keydown',e=>{
-  if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)&&!['w','s','W','S'].includes(e.key))return;
+  if($('game-panel').hidden||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))return;
   const k=e.key.toLowerCase();if(['w','s','arrowup','arrowdown'].includes(k)){e.preventDefault();keys.add(k);}
 });
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
@@ -142,5 +144,6 @@ for(const btn of document.querySelectorAll('[data-key]')){
   for(const name of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(name,()=>keys.delete(k));
 }
 if('serial' in navigator)navigator.serial.addEventListener?.('disconnect',e=>{if(port&&(e.target===port||e.port===port))fail('Controller unplugged');});
+const rl=initRL({onPlay:()=>{$('mode').value='learned';modeChanged();resetGame(true);},onTab:()=>stop()});
 modeChanged();buttons();telemetry();requestAnimationFrame(draw);
 setInterval(tick,PERIOD);setInterval(telemetry,100);

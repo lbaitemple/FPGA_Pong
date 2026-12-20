@@ -6,7 +6,7 @@ test('app controls and bidirectional Web Serial mock',async()=>{
  const elements=new Map();
  for(const [,id] of html.matchAll(/id="([^"]+)"/g))elements.set(id,{value:id==='mode'?'human':'',textContent:'',innerHTML:'',classList:{toggle(){}},disabled:false,scrollHeight:1});
  const context=new Proxy({},{get:(o,k)=>()=>{},set:(o,k,v)=>true});
- elements.get('game').getContext=()=>context;
+ for(const id of ['game','rl-game','reward-chart'])elements.get(id).getContext=()=>context;
  const handlers={};globalThis.document={getElementById:id=>elements.get(id),querySelectorAll:()=>[],addEventListener(){},activeElement:null};
  globalThis.window={addEventListener:(name,cb)=>handlers[name]=cb};
  globalThis.requestAnimationFrame=cb=>{globalThis.draw=cb;};
@@ -35,4 +35,12 @@ test('app controls and bidirectional Web Serial mock',async()=>{
  serial.requestPort=async()=>{throw new DOMException('Canceled','NotFoundError');};await $('connect').onclick();assert.match($('status').textContent,/No port selected/);
  $('mode').value='human';$('mode').onchange();$('reset').onclick();$('clear-log').onclick();intervals.get(100)();assert.equal($('tx-count').textContent,0);
  globalThis.draw();assert.equal($('score-left').textContent,0);
+ $('tab-rl').onclick();assert.equal($('rl-panel').hidden,false);assert.equal($('game-panel').hidden,true);
+ $('seed').value='42';$('generations').value='2';$('train').onclick();
+ for(let i=0;i<100&&$('train').disabled;i++)await new Promise(r=>setTimeout(r,10));
+ assert.equal($('gen').textContent,2);assert.match($('train-status').textContent,/complete/);
+ $('validate').onclick();for(let i=0;i<100&&$('validate').disabled;i++)await new Promise(r=>setTimeout(r,10));
+ assert.equal(($('validation-rows').innerHTML.match(/<tr>/g)||[]).length,3);
+ $('play-trained').onclick();assert.equal($('mode').value,'learned');assert.equal($('game-panel').hidden,false);
+ $('pause').onclick();await tick();assert.match($('action').textContent,/UP|STAY|DOWN/);
 });

@@ -40,16 +40,16 @@ function resetGame(resetScore){
   if(resetScore)game.reset();else game.serve();
 }
 async function connect(){
-  if(!('serial' in navigator)){status('Web Serial unavailable. Use desktop Chrome or Edge over HTTPS/localhost.');return;}
+  if(!serialAPI){status('Web Serial unavailable. Use desktop Chrome or Edge over HTTPS/localhost.');return;}
   if(port||connecting||closing)return;
   connecting=true;buttons();
   let chosen;let opened=false;
   try{
-    chosen=await navigator.serial.requestPort();
+    chosen=await serialAPI.requestPort();
     await chosen.open({baudRate:115200,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});opened=true;
     reader=chosen.readable.getReader();writer=chosen.writable.getWriter();port=chosen;
     fault=false;parser=new ReplyParser();pending=null;serialAction=1;
-    connecting=false;buttons();status('Serial connected — ready');log('INFO','115200 baud · 8-N-1');
+    connecting=false;buttons();status('Serial connected — ready');if(!isExternal()){$('mode').value='fpga';modeChanged()}log('INFO','115200 baud · 8-N-1');
     readTask=receive(reader);
   }catch(e){
     if(reader){reader.releaseLock();reader=null;}if(writer){writer.releaseLock();writer=null;}
@@ -148,7 +148,8 @@ for(const btn of document.querySelectorAll('[data-key]')){
   btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);keys.add(k);});
   for(const name of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(name,()=>keys.delete(k));
 }
-if('serial' in navigator)navigator.serial.addEventListener?.('disconnect',e=>{if(port&&(e.target===port||e.port===port))fail('Controller unplugged');});
+let serialAPI;try{serialAPI=globalThis.navigator?.serial}catch{}
+if(serialAPI)serialAPI.addEventListener?.('disconnect',e=>{if(port&&(e.target===port||e.port===port))fail('Controller unplugged');});
 const rl=initRL({onPlay:()=>{$('mode').value='learned';modeChanged();resetGame(true);},onTab:()=>stop()});
 modeChanged();buttons();telemetry();requestAnimationFrame(draw);
-setInterval(tick,PERIOD);setInterval(telemetry,100);
+setInterval(tick,PERIOD);setInterval(telemetry,100);$('boot-status').hidden=true;

@@ -1,1 +1,1 @@
-{"name":"fpga-pong-lab","private":true,"type":"module","scripts":{"test":"node --test tests/engine.test.js tests/integration.test.js tests/rl.test.js"}}
+{"type":"module","scripts":{"build":"node build.mjs","test":"node build.mjs && node test.js && node app.test.js && node app.test.js --serial-blocked"}}

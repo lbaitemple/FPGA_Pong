@@ -2,14 +2,32 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FPGA Pong Lab</title>
-<link rel="stylesheet" href="style.css">
-<script type="module" src="app.js"></script>
+<title>FPGA Pong Lab — PPO V7</title>
+<style>:root{color-scheme:dark;--bg:#0b111b;--panel:#121c29;--border:#27384b;--ink:#eef5fa;--muted:#9baebf;--accent:#62e6c3;--blue:#93b8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#193044 0%,var(--bg) 48%);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}main{max-width:1240px;padding:36px 26px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.055em;line-height:1.05;margin:5px 0 10px}h2{font-size:16px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}p{margin:0}.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--accent);font-weight:750}.subtitle,.muted{color:var(--muted)}.small{font-size:12px}.chip,.tag{white-space:nowrap;border:1px solid #345246;border-radius:100px;padding:6px 12px;color:var(--accent);font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:5px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:18px;box-shadow:0 8px 36px #0002}.arena{padding:18px}.scoreboard{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;margin:0 0 14px}.scoreboard>div{display:flex;flex-direction:column;align-items:center}.scoreboard span,.action-display span,.metrics span,.packet span{font-size:10px;letter-spacing:.10em;color:var(--muted);font-weight:700}.scoreboard strong{font-size:36px;line-height:1.15;font-variant-numeric:tabular-nums}.scoreboard>div:first-child strong{color:var(--blue)}.scoreboard>div:last-child strong{color:var(--accent)}.scoreboard small{color:var(--muted);font-size:12px}.center-score strong{font-size:23px;margin:5px 0}canvas{width:100%;display:block;aspect-ratio:16/9;background:#060e17;border:1px solid #314459;border-radius:9px}.game-controls,.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}button,select{font:inherit;color:var(--ink);background:#1b2b3e;border:1px solid #35506b;border-radius:8px;padding:9px 13px}button{cursor:pointer;font-weight:650}button:hover:enabled{background:#304963}button:disabled{opacity:.42;cursor:not-allowed}button.primary{background:var(--accent);color:#07251e;border-color:var(--accent)}button.primary:hover{background:#a1f6de}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}aside{display:grid;gap:18px}label{font-size:12px;color:var(--muted)}select{width:100%;margin:5px 0 10px}.serial-status{display:flex;align-items:center;gap:4px;font-size:13px;margin-top:16px;overflow-wrap:anywhere}.serial-status .dot{background:#8594a3;flex:none}.serial-status .dot.connected{background:var(--accent)}.controls .small{margin-top:12px}.section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.tag{padding:3px 9px}.section-head h2{margin-bottom:8px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}th,td{text-align:right;border-bottom:1px solid #263647;padding:8px 3px}th:first-child,td:first-child{text-align:left}th{font-size:11px;color:var(--muted)}td:last-child{color:var(--accent);font-family:ui-monospace,monospace}.action-display{display:flex;align-items:center;gap:10px;margin-top:14px}.action-display strong{margin-left:auto;color:var(--accent)}.action-display #action-code{padding:3px 8px;border:1px solid var(--border);border-radius:5px}.monitor{margin-top:18px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.metrics>div{padding:10px;border:1px solid var(--border);border-radius:8px}.metrics strong{display:block;font-size:23px;font-variant-numeric:tabular-nums}.packet{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.packet code{color:var(--accent);font-size:15px}pre{background:#070e16;border:1px solid var(--border);padding:12px;border-radius:8px;height:152px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#b8cde2;font:12px/1.55 ui-monospace,monospace;margin:12px 0 0}footer{margin-top:18px;font-size:12px;color:var(--muted)}a{color:var(--accent)}.touch-controls{display:flex;justify-content:space-between;margin-top:12px;gap:10px}.touch-controls>div{display:flex;gap:6px}.touch-controls button{touch-action:none;min-width:48px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{grid-template-columns:1fr 1fr}}@media(max-width:570px){main{padding:19px 12px}header{align-items:flex-start;flex-direction:column;gap:8px}.card{padding:12px}aside{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.scoreboard strong{font-size:30px}.scoreboard small{font-size:10px}}
+[hidden]{display:none!important}.tabs{display:flex;gap:6px;border-bottom:1px solid var(--border);margin-bottom:20px}.tabs button{border:0;border-bottom:3px solid transparent;background:transparent;border-radius:6px 6px 0 0;padding:10px 18px;color:var(--muted)}.tabs button.active{color:var(--accent);border-bottom-color:var(--accent);background:#152737}.rl-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.rl-heading h2{font-size:25px;margin:0 0 5px}.controls input[type=number]{width:100%;border:1px solid #35506b;background:#1b2b3e;color:var(--ink);padding:10px;border-radius:8px;margin:5px 0 10px;font:inherit}.reward-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}.positive{color:var(--accent)}.chart-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--blue)}.chart-legend span:last-child{color:var(--accent)}#reward-chart{aspect-ratio:16/5;margin-top:12px}#rl-game{margin-top:10px}.file-label{font:inherit;color:var(--ink);background:#1b2b3e;border:1px solid #35506b;border-radius:8px;padding:9px 13px;cursor:pointer;font-weight:650}#import-policy{max-width:100%;font-size:12px;padding:7px 0}.validation-pass{color:var(--accent)}.validation-fail{color:#ffadad}@media(max-width:570px){.rl-heading{align-items:flex-start;flex-direction:column}#reward-chart{aspect-ratio:2/1}.chart-legend{font-size:10px;gap:5px}}
+
+.speed-control{margin-top:16px;padding:14px;border:1px solid var(--border);border-radius:10px;background:#101a26}.speed-heading,.speed-labels{display:flex;align-items:center;justify-content:space-between;gap:8px}.speed-heading label{font-weight:700;color:var(--ink);font-size:14px}.speed-heading output{font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums;font-size:18px}.speed-control input[type=range]{width:100%;accent-color:var(--accent);margin:10px 0 3px;cursor:pointer}.speed-labels{font-size:11px;color:var(--muted);margin-bottom:7px}.speed-control input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.reward-fields{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;align-items:center;margin:13px 0}.reward-fields label{font-size:13px;color:var(--ink);display:flex;justify-content:space-between;gap:6px}.reward-fields label span{color:var(--accent)}.reward-fields input{min-width:0;width:100%;background:#1b2b3e;color:var(--ink);border:1px solid #35506b;border-radius:7px;padding:7px;font:inherit;font-variant-numeric:tabular-nums}.reward-fields input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}#reward-status{margin:10px 0}.preview-score{display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--muted);font-size:12px;flex-wrap:wrap;margin-top:10px}.preview-score strong{font-size:18px;color:var(--ink);padding:0 5px}#validation-rows td{font-size:12px}@media(max-width:570px){#validation-rows td{font-size:10px}}
+.version{font-size:15px;letter-spacing:0;color:var(--accent);vertical-align:middle;margin-left:5px}
+.ppo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.ppo-grid>.card{min-width:0}.ppo-grid .controls .small{margin-top:9px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.form-grid label{display:block;min-width:0}.form-grid input{margin:5px 0 0!important}.form-grid select{margin:5px 0 0}
+.network-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--border);background:#08121d;border-radius:8px;padding:13px;color:var(--muted)}.network-bar strong{color:var(--accent);font-size:18px}
+#proposed-params{margin:9px 0}#load{display:block;max-width:100%;margin:8px 0;font-size:12px}
+.eval-row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}.eval-row strong{color:var(--accent);text-align:right}
+#reward-chart{aspect-ratio:1000/320}#train-status,#checkpoint-status,#eval-status,#validation-status{margin-top:12px}
+@media(max-width:820px){.ppo-grid{grid-template-columns:1fr}}@media(max-width:480px){.form-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <main>
-<header><div><p class="eyebrow">DIGITAL CIRCUIT DESIGN LAB</p><h1>FPGA Pong Lab</h1><p class="subtitle">Play, observe, and control a paddle with your own hardware.</p></div><span class="chip"><span class="dot"></span> 50 Hz control</span></header>
-<nav class="tabs" role="tablist" aria-label="Lab views"><button id="tab-game" role="tab" aria-selected="true" aria-controls="game-panel" class="active">Play Pong</button><button id="tab-rl" role="tab" aria-selected="false" aria-controls="rl-panel">RL Training</button></nav>
+<p id="boot-status" role="alert" class="card">Starting PPO V7… If this persists, enable JavaScript in desktop Chrome or Edge.</p>
+<header><div><p class="eyebrow">DIGITAL CIRCUIT DESIGN LAB</p><h1>FPGA Pong Lab <small class="version">PPO V7</small></h1><p class="subtitle">Play, observe, and control a paddle with your own hardware.</p></div><span class="chip"><span class="dot"></span> 50 Hz control</span></header>
+<nav class="tabs" role="tablist" aria-label="Lab views"><button id="tab-game" role="tab" aria-selected="true" aria-controls="game-panel" class="active">Play Pong</button><button id="tab-rl" role="tab" aria-selected="false" aria-controls="rl-panel">RL Training · Rewards &amp; Network</button></nav>
 <div id="game-panel" role="tabpanel" aria-labelledby="tab-game">
 <div class="layout">
 <section class="card arena" aria-label="Game">
@@ -43,50 +61,540 @@
 </section>
 </div>
 <div id="rl-panel" role="tabpanel" aria-labelledby="tab-rl" hidden>
-  <div class="rl-heading"><div><h2>Reinforcement learning</h2><p class="muted">Train the right paddle to beat Player 1. Edit the reward function to shape the learned behavior.</p></div><span class="chip">5 → 4 → 4 → 3 · 59 parameters</span></div>
-  <div class="layout">
-    <section class="card arena">
-      <div class="section-head"><div><h2>Learned policy preview</h2><p class="muted small">Full match · 50 Hz · current best network</p></div><span class="tag" id="preview-action">STAY</span></div>
-      <div class="preview-score"><span>COMPUTER <strong id="preview-left">0</strong></span><span id="preview-outcome">In play</span><span><strong id="preview-right">0</strong> RL POLICY</span></div>
-      <canvas id="rl-game" width="640" height="360" aria-label="Live reinforcement learning policy playing a Pong match"></canvas>
-      <div class="game-controls"><button id="preview-reset">New match</button><button class="primary" id="play-trained">Play trained policy vs computer</button></div>
-      <div class="metrics"><div><span>Generations</span><strong id="gen">0</strong></div><div><span>Training matches</span><strong id="episodes">0</strong></div><div><span>Selection wins</span><strong id="best-rate">—</strong></div><div><span>Best reward</span><strong id="best-reward">—</strong></div></div>
+  <div class="rl-heading"><div><h2>PPO training</h2><p id="arch" class="muted">Actor 5 → 4 → 4 → 3 · 59 parameters</p></div><span class="chip">50 Hz simulation</span></div>
+  <div class="ppo-grid">
+    <section class="card controls">
+      <h2>Actor Network — Hidden Layer Configuration</h2>
+      <div class="network-bar"><span>5 inputs</span><b>→</b><strong id="proposed-arch">4 → 4</strong><b>→</b><span>3 actions</span></div>
+      <p id="proposed-params" class="muted small">59 parameters · 118 bytes Q8.8</p>
+      <div class="form-grid">
+        <label>Preset<select id="preset"><option value="">Custom</option><option value="4,4" selected>4 × 4 (hardware default)</option><option value="8,8">8 × 8</option><option value="16,16">16 × 16</option><option value="16,32">16 × 32</option><option value="32,32">32 × 32</option><option value="64,64">64 × 64</option></select></label>
+        <label>Number of hidden layers<select id="layer-count"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></label>
+        <label id="layer-row-1">Hidden layer 1<input id="layer-1" type="number" value="4" min="2" max="128"></label>
+        <label id="layer-row-2">Hidden layer 2<input id="layer-2" type="number" value="4" min="2" max="128"></label>
+        <label id="layer-row-3" hidden>Hidden layer 3<input id="layer-3" type="number" value="16" min="2" max="128"></label>
+        <label id="layer-row-4" hidden>Hidden layer 4<input id="layer-4" type="number" value="16" min="2" max="128"></label>
+      </div>
+      <button class="primary" id="build">Build new network</button><p id="arch-status" class="muted small"></p>
+      <p class="muted small">Changing architecture resets weights. Actor and critic share hidden layers. FPGA RTL must match the exported actor architecture.</p>
     </section>
-    <aside>
-      <section class="card controls"><h2>Training controls</h2>
-        <label for="generations">Generations per run</label><input id="generations" type="number" value="80" min="1" max="1000" step="1">
-        <label for="seed">Random seed</label><input id="seed" type="number" value="42" min="0" max="4294967295" step="1">
-        <div class="actions"><button class="primary" id="train">Start training</button><button id="train-pause" disabled>Pause</button><button id="train-reset">Reset</button></div>
-        <p id="train-status" class="muted small" role="status">Ready — untrained network.</p>
-        <p class="muted small">Evolutionary policy search · 24 candidates · 12 matches/candidate. The same network is reused for FPGA inference later.</p>
-      </section>
-      <section class="card"><h2>Reward function</h2><p class="muted small">Set the bonus or penalty magnitude for each event. Penalties are subtracted.</p>
-        <div class="reward-fields">
-          <label for="reward-win">Win match <span>+</span></label><input id="reward-win" type="number" min="0" max="100" step="0.1" value="20">
-          <label for="reward-loss">Lose match <span>−</span></label><input id="reward-loss" type="number" min="0" max="100" step="0.1" value="15">
-          <label for="reward-score">Score a point <span>+</span></label><input id="reward-score" type="number" min="0" max="100" step="0.1" value="2">
-          <label for="reward-concede">Concede a point <span>−</span></label><input id="reward-concede" type="number" min="0" max="100" step="0.1" value="2">
-          <label for="reward-return">Successful return <span>+</span></label><input id="reward-return" type="number" min="0" max="100" step="0.1" value="0.1">
-          <label for="reward-timeout">Draw <span>−</span></label><input id="reward-timeout" type="number" min="0" max="100" step="0.1" value="8">
-        </div>
-        <button id="apply-rewards" class="primary">Apply rewards</button>
-        <p id="reward-status" class="muted small" role="status">Pause training to edit rewards, then continue with existing weights.</p>
-        <p class="muted small">Match: first to 3 points, or the leader after 40 simulated seconds. Ties are draws. Training speed is 1.0×.</p>
-      </section>
-    </aside>
+    <section class="card"><h2>Reward Function — Editable Weights</h2><p class="muted small">Penalty magnitudes are subtracted.</p>
+      <div class="reward-fields">
+        <label for="reward-win">Win match <span>+</span></label><input id="reward-win" type="number" min="0" max="100" step="0.1" value="20">
+        <label for="reward-loss">Lose match <span>−</span></label><input id="reward-loss" type="number" min="0" max="100" step="0.1" value="15">
+        <label for="reward-score">Score a point <span>+</span></label><input id="reward-score" type="number" min="0" max="100" step="0.1" value="2">
+        <label for="reward-concede">Concede a point <span>−</span></label><input id="reward-concede" type="number" min="0" max="100" step="0.1" value="2">
+        <label for="reward-return">Successful return <span>+</span></label><input id="reward-return" type="number" min="0" max="100" step="0.1" value="0.1">
+        <label for="reward-timeout">Draw <span>−</span></label><input id="reward-timeout" type="number" min="0" max="100" step="0.1" value="8">
+      </div>
+      <div class="actions"><button id="apply-rewards" class="primary">Apply rewards</button><button id="reward-defaults">Restore defaults</button></div><p id="reward-status" class="muted small" role="status">Current applied rewards</p>
+      <p class="muted small">Matches end at 3 points or 40 simulated seconds. Changed rewards start a new comparison curve without resetting the weights.</p>
+    </section>
+    <section class="card controls"><h2>PPO Training Controls</h2>
+      <div class="form-grid"><label>Updates per run<input id="updates" type="number" value="100" min="1" max="10000"></label><label>Learning rate<input id="lr" type="number" value="0.0007" min="0.00001" max="0.01" step="0.0001"></label>
+      <label>Entropy coefficient<input id="entropy" type="number" value="0.02" min="0" max=".2" step=".005"></label><label>Intercept guidance<input id="guide" type="number" value="2" min="0" max="10" step=".25"></label>
+      <label>Shot practice actions<select id="practice"><option value="0">0% · Full matches</option><option value="25">25% practice</option><option value="50">50% practice</option><option value="75" selected>75% practice</option><option value="100">100% practice</option></select></label></div>
+      <div class="actions"><button id="train" class="primary">Start PPO training</button><button id="train-pause">Pause</button></div><p id="train-status" role="status" class="muted small">Ready</p>
+      <p class="muted small">1,000 actions/update · four shuffled PPO epochs · Adam · GAE. Shot practice ends at a return/miss. Intercept guidance adds a training-only signal; 0 disables it. Gameplay and FPGA inputs remain unchanged.</p>
+    </section>
+    <section class="card"><h2>Checkpoints &amp; FPGA Actor Export</h2>
+      <div class="actions"><button id="save" class="primary">Save checkpoint JSON</button><button id="local">Save in browser</button><button id="restore">Restore browser checkpoint</button></div>
+      <label for="load">Load checkpoint or legacy/float policy JSON</label><input id="load" type="file" accept=".json,application/json">
+      <div class="actions"><button id="export-policy">Export float actor JSON</button><button id="export-q">Export Q8.8 JSON</button><button id="export-weights">Export FPGA weights HEX</button></div>
+      <p id="checkpoint-status" role="status" class="muted small">Checkpoint includes actor/critic, optimizer, rewards and reward history. Actor export excludes the critic.</p>
+    </section>
   </div>
   <section class="card monitor">
-    <div class="section-head"><div><h2>Training reward history</h2><p class="muted small">Average candidate reward and best selection-set reward by generation.</p></div><div class="chart-legend"><span>● Mean reward</span><span>● Best reward</span></div></div>
-    <canvas id="reward-chart" width="960" height="300" aria-label="Reward history line chart"></canvas>
+    <div class="section-head"><div><h2>Training reward — cumulative PPO updates</h2><p id="chart-range" class="muted small">No recorded rollouts</p></div><div class="chart-legend"><span>● Actual reward</span><span>● 25-update mean</span></div></div>
+    <div class="metrics"><div><span>Total updates</span><strong id="total-updates">0</strong></div><div><span>Latest reward</span><strong id="latest-reward">—</strong></div><div><span>25-update mean</span><strong id="mean-reward">—</strong></div><div><span>Returns / misses (last rollout)</span><strong id="hit-stat">—</strong></div></div>
+    <canvas id="reward-chart" width="1000" height="320" aria-label="Cumulative reward history"></canvas>
+    <p class="muted small">Raw game/event reward per 1,000 simulated actions, including the selected shot-practice mix but excluding training-only guidance. Compare rewards only with unchanged settings.</p>
   </section>
-  <section class="card monitor">
-    <div class="section-head"><div><h2>Validation and export</h2><p class="muted small">Three independent sets of 500 matches each. Both floating-point and Q8.8 policies must win at least 90% of matches in every set. Separate 500-shot return tests are also reported.</p></div><button class="primary" id="validate">Validate (3 × 500)</button></div>
-    <p id="validation-status" role="status" class="muted">Not yet validated.</p>
-    <table><thead><tr><th>Set</th><th>Float wins</th><th>Q8.8 wins</th><th>Float returns</th><th>Q8.8 returns</th><th>Result</th></tr></thead><tbody id="validation-rows"></tbody></table>
-    <div class="actions"><button id="export-policy">Download policy JSON</button><button id="export-weights">Download FPGA weights HEX</button><label class="file-label" for="import-policy">Import policy JSON</label><input id="import-policy" type="file" accept=".json,application/json"></div>
-    <p class="muted small">Export includes the trained 59 weights and biases. Hardware mode still requires your own UART and inference RTL.</p>
-  </section>
+  <div class="ppo-grid monitor">
+    <section class="card arena"><div class="section-head"><h2>Learned policy preview</h2><span class="tag" id="preview-action">STAY</span></div>
+      <div class="preview-score"><span>COMPUTER <strong id="preview-left">0</strong></span><span id="preview-outcome">In play</span><span><strong id="preview-right">0</strong> PPO POLICY</span></div>
+      <canvas id="rl-game" width="640" height="360" aria-label="Current trained actor playing Pong"></canvas>
+      <div class="game-controls"><button id="preview-reset">New match</button><button class="primary" id="play-trained">Play trained policy vs computer</button></div>
+    </section>
+    <section class="card"><h2>Fixed-seed evaluation · normal games</h2>
+      <p class="muted small">12 full matches and 48 incoming shots, same seeds before and after training. Evaluation has no exploration and does not change weights.</p>
+      <div class="eval-row"><span>Initial actor</span><strong id="eval-base">—</strong></div><div class="eval-row"><span>Current float actor</span><strong id="eval-current">—</strong></div><div class="eval-row"><span>Current Q8.8 actor</span><strong id="eval-fixed">—</strong></div>
+      <p id="eval-status" class="muted small">No evaluation yet.</p><div class="actions"><button id="evaluate">Evaluate float &amp; Q8.8</button><button id="validate">Validate 3 × 500</button><button id="cancel-validation" disabled>Cancel</button></div>
+      <p id="validation-status" class="muted small">Large validation: three 500-match sets plus 500 incoming-shot tests/set, for float and Q8.8. Target 90% wins in each set.</p>
+      <table><thead><tr><th>Set</th><th>Float wins</th><th>Q8.8 wins</th><th>Float returns</th><th>Q8.8 returns</th></tr></thead><tbody id="validation-rows"></tbody></table>
+    </section>
+  </div>
 </div>
 <footer>Input order: ball x, ball y, velocity x, velocity y, right paddle y. Action: 0 = UP, 1 = STAY, 2 = DOWN. <a href="README.md">Protocol &amp; deployment guide</a></footer>
 </main>
+<script>(function(){window.__pongError=function(m){var el=document.getElementById('boot-status');if(el){el.hidden=false;el.textContent='Pong startup error: '+m}};window.addEventListener('error',function(e){if(!window.__pongReady)window.__pongError(e.message||'JavaScript could not execute')})})();</script><script>(function(){"use strict";try{
+const engine=(()=>{
+
+// Pure simulation and UART format; reusable in automated tests.
+const W=640,H=360,PH=70,BR=6,STEP=1/50,PERIOD=20;
+const ACTIONS=['UP','STAY','DOWN'];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+class Game{
+  constructor(random=Math.random){this.random=random;this.score=[0,0];this.speedScale=1;this.serve();}
+  serve(){
+    const r=this.random,angle=r()*1.3-.65,dir=r()<.5?-1:1;
+    this.ball={x:W*(.35+r()*.3),y:H*(.2+r()*.6),vx:dir*220*Math.cos(angle),vy:220*Math.sin(angle)};
+    this.left=this.right=(H-PH)/2;this.rally=0;this.action=1;
+  }
+  reset(){this.score=[0,0];this.serve();}
+  setSpeedScale(value){if(Number.isFinite(value))this.speedScale=clamp(value,.5,3);return this.speedScale;}
+  observations(){const b=this.ball;return [b.x,b.y,b.vx*this.speedScale,b.vy*this.speedScale,this.right];}
+  packet(){return encode(this.observations());}
+  baseline(){const error=this.ball.y-PH/2-this.right;return error<-7?0:error>7?2:1;}
+  // Player 1: a rule-based opponent, tracking an incoming ball and recentring otherwise.
+  computerLeft(){const target=this.ball.vx<0?this.ball.y-PH/2:(H-PH)/2;
+    const error=target-this.left;return error<-9?0:error>9?2:1;}
+
+  step(leftAction,rightAction){
+    const b=this.ball;
+    this.action=rightAction;
+    this.left=clamp(this.left+(leftAction-1)*180*STEP,0,H-PH);
+    this.right=clamp(this.right+(rightAction-1)*240*STEP,0,H-PH);
+    // Only the ball is sped up. Subdivide motion above 1× to preserve collision accuracy.
+    const parts=Math.ceil(this.speedScale),dt=STEP*this.speedScale/parts;
+    for(let i=0;i<parts;i++){
+    const oldX=b.x;b.x+=b.vx*dt;b.y+=b.vy*dt;
+    if(b.y<BR){b.y=2*BR-b.y;b.vy=Math.abs(b.vy);}
+    if(b.y>H-BR){b.y=2*(H-BR)-b.y;b.vy=-Math.abs(b.vy);}
+    if(b.vx<0&&oldX-BR>=30&&b.x-BR<=30&&b.y+BR>=this.left&&b.y-BR<=this.left+PH){
+      b.x=30+BR;b.vx=Math.abs(b.vx);b.vy=clamp(b.vy+(b.y-this.left-PH/2)*2,-290,290);this.rally++;
+    }
+    if(b.vx>0&&oldX+BR<=610&&b.x+BR>=610&&b.y+BR>=this.right&&b.y-BR<=this.right+PH){
+      b.x=610-BR;b.vx=-Math.abs(b.vx);b.vy=clamp(b.vy+(b.y-this.right-PH/2)*2,-290,290);this.rally++;
+    }
+    if(b.x<-BR){this.score[1]++;this.serve();break;}
+    if(b.x>W+BR){this.score[0]++;this.serve();break;}
+    }
+  }
+}
+const RANGES=[[0,W],[0,H],[-300,300],[-300,300],[0,H-PH]];
+function quant(v,min,max){return Math.round(255*clamp((v-min)/(max-min),0,1));}
+function encode(observations){return observations.map((v,i)=>quant(v,...RANGES[i])).join(',')+'\n';}
+class ReplyParser{
+  constructor(){this.buffer='';this.overflow=false;}
+  push(chunk){
+    const out=[];
+    for(const c of chunk){
+      if(c==='\n'){
+        const line=this.buffer.endsWith('\r')?this.buffer.slice(0,-1):this.buffer;
+        out.push({line:this.overflow?'[overlong reply]':line,action:!this.overflow&&/^[012]$/.test(line)?Number(line):null});
+        this.buffer='';this.overflow=false;
+      }else if(!this.overflow){if(this.buffer.length<64)this.buffer+=c;else this.overflow=true;}
+    }
+    return out;
+  }
+}
+
+return {W,H,PH,BR,STEP,PERIOD,ACTIONS,RANGES,clamp,quant,encode,Game,ReplyParser};
+})();
+const ppo=(()=>{
+
+class Net {
+ constructor(d,h,a){this.d=d;this.h=h;this.a=a;this.layers=[d,...(Array.isArray(h)?h:[h,h]),a+1];this.W=[];this.B=[];for(let l=0;l<this.layers.length-1;l++){let n=this.layers[l]*this.layers[l+1];this.W.push(Array.from({length:n},()=> (Math.random()-.5)*Math.sqrt(8/this.layers[l])));this.B.push(Array(this.layers[l+1]).fill(0))}}
+ forward(x){let acts=[x],pre=[];for(let l=0;l<this.layers.length-1;l++){let y=this.B[l].map((b,j)=>{let s=b;for(let i=0;i<acts[l].length;i++)s+=acts[l][i]*this.W[l][j*acts[l].length+i];return s});pre.push(y);acts.push(l===this.layers.length-2?y:y.map(v=>Math.max(0,v)))}let logits=acts.at(-1).slice(0,this.a),m=Math.max(...logits),e=logits.map(v=>Math.exp(v-m)),sum=e.reduce((a,b)=>a+b,0);return {acts,pre,p:e.map(v=>v/sum),v:acts.at(-1)[this.a]}}
+ act(x){let z=this.forward(x),r=Math.random(),a=z.p.length-1;for(let i=0;i<z.p.length;i++){r-=z.p[i];if(r<=0){a=i;break}}return {a,logp:Math.log(Math.max(1e-9,z.p[a])),v:z.v}}
+ greedy(x){let p=this.forward(x).p;return p.indexOf(Math.max(...p))}
+ // Accumulate gradient into a minibatch buffer; hidden trunk is shared.
+ zeroGrad(){return {dw:this.W.map(w=>Array(w.length).fill(0)),db:this.B.map(b=>Array(b.length).fill(0))}}
+ accumulate(z,dout,g){let delta=dout;for(let l=this.layers.length-2;l>=0;l--){
+   let input=z.acts[l];for(let j=0;j<delta.length;j++){g.db[l][j]+=delta[j];const offset=j*input.length;for(let i=0;i<input.length;i++)g.dw[l][offset+i]+=delta[j]*input[i]}
+   if(l){let nd=Array(input.length).fill(0);for(let j=0;j<delta.length;j++){const offset=j*nd.length;for(let i=0;i<nd.length;i++)nd[i]+=this.W[l][offset+i]*delta[j]}for(let i=0;i<nd.length;i++)if(z.pre[l-1][i]<=0)nd[i]=0;delta=nd}
+ }}
+ gradient(x,dout){const g=this.zeroGrad();this.accumulate(this.forward(x),dout,g);return g}
+ resetOptimizer(){this.opt=null}
+ optimizerState(){return this.opt?JSON.parse(JSON.stringify(this.opt)):null}
+ restoreOptimizer(o){
+   if(o==null){this.resetOptimizer();return}
+   if(!Number.isInteger(o.t)||o.t<0)throw Error('Invalid optimizer step');
+   for(const k of ['m','v'])for(const [p,s] of [['dw',this.W],['db',this.B]]){
+     if(!Array.isArray(o[k]?.[p])||o[k][p].length!==s.length||!o[k][p].every((a,i)=>Array.isArray(a)&&a.length===s[i].length&&a.every(v=>Number.isFinite(v)&&(k!=='v'||v>=0))))throw Error('Invalid optimizer moments')
+   }
+   this.opt=JSON.parse(JSON.stringify(o))
+ }
+ adam(g,count,lr){
+   if(!this.opt)this.opt={t:0,m:this.zeroGrad(),v:this.zeroGrad()};
+   let sq=0;for(const p of ['dw','db'])for(const a of g[p])for(const v of a)sq+=(v/count)**2;
+   if(!Number.isFinite(sq))throw Error('Non-finite training gradient');
+   const scale=Math.min(1,1/(Math.sqrt(sq)+1e-12))/count,o=this.opt,t=++o.t,b1=.9,b2=.999,c1=1-b1**t,c2=1-b2**t;
+   for(const [p,params] of [['dw',this.W],['db',this.B]])for(let l=0;l<params.length;l++)for(let j=0;j<params[l].length;j++){
+     const d=g[p][l][j]*scale;
+     const m=o.m[p][l][j]=b1*o.m[p][l][j]+(1-b1)*d;
+     const v=o.v[p][l][j]=b2*o.v[p][l][j]+(1-b2)*d*d;
+     params[l][j]-=lr*(m/c1)/(Math.sqrt(v/c2)+1e-8);
+   }
+ }
+ update(batch,epochs=4,lr=.0007,entropy=.02,minibatch=64){
+   if(!batch.length)throw Error('Empty PPO rollout');
+   const adv=batch.map(t=>t.adv),mean=adv.reduce((a,b)=>a+b,0)/adv.length,sd=Math.sqrt(adv.reduce((a,b)=>a+(b-mean)**2,0)/adv.length+1e-8);
+   const index=Array.from({length:batch.length},(_,i)=>i);let entropySum=0,klSum=0,clips=0,samples=0;
+   for(let ep=0;ep<epochs;ep++){
+     // Fisher-Yates gives one pass over every sample per epoch, unlike resampling.
+     for(let i=index.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[index[i],index[j]]=[index[j],index[i]]}
+     for(let offset=0;offset<index.length;offset+=minibatch){
+       const g=this.zeroGrad(),end=Math.min(index.length,offset+minibatch);
+       for(let k=offset;k<end;k++){
+         const t=batch[index[k]],z=this.forward(t.x),logp=Math.log(Math.max(1e-12,z.p[t.a])),logRatio=Math.max(-20,Math.min(20,logp-t.logp)),ratio=Math.exp(logRatio),A=(t.adv-mean)/sd;
+         const active=A>=0?ratio<=1.2:ratio>=.8,coef=active?-A*ratio:0,probs=z.p,logs=probs.map(p=>Math.log(Math.max(1e-12,p))),meanLog=probs.reduce((s,p,j)=>s+p*logs[j],0);
+         const dout=Array(this.a+1).fill(0);
+         for(let j=0;j<this.a;j++)dout[j]=coef*((j===t.a?1:0)-probs[j])+entropy*probs[j]*(logs[j]-meanLog);
+         // Huber value loss prevents an unusually large terminal reward from dominating the shared trunk.
+         dout[this.a]=.5*Math.max(-5,Math.min(5,z.v-t.ret));
+         this.accumulate(z,dout,g);entropySum-=meanLog;klSum+=ratio-1-logRatio;clips+=Math.abs(ratio-1)>.2?1:0;samples++;
+       }
+       this.adam(g,end-offset,lr)
+     }
+   }
+   return {entropy:entropySum/samples,kl:klSum/samples,clipFraction:clips/samples}
+ }
+ toJSON(){return {architecture:this.layers.slice(),weights:this.W.map(a=>a.slice()),biases:this.B.map(a=>a.slice()),actionCount:this.a}}
+ load(o){if(JSON.stringify(o.architecture)!==JSON.stringify(this.layers))throw Error('Architecture mismatch');this.W=o.weights.map(w=>w.slice());this.B=o.biases.map(b=>b.slice());this.resetOptimizer()}
+}
+function gae(traj,gamma=.99,lambda=.95,bootstrap=0){let ga=0,next=bootstrap;for(let i=traj.length-1;i>=0;i--){let t=traj[i],nonterminal=t.done?0:1,delta=t.r+gamma*next*nonterminal-t.v;ga=delta+gamma*lambda*nonterminal*ga;t.adv=ga;t.ret=ga+t.v;next=t.v}return traj}
+function exportQ(net){let p=net.toJSON();return {format:'signed Q8.8',architecture:[...p.architecture.slice(0,-1),net.a],weights:p.weights.map((w,i)=>(i===p.weights.length-1?w.slice(0,net.a*p.architecture.at(-2)):w).map(v=>Math.max(-32768,Math.min(32767,Math.round(v*256))))),biases:p.biases.map((w,i)=>(i===p.biases.length-1?w.slice(0,net.a):w).map(v=>Math.max(-32768,Math.min(32767,Math.round(v*256))))),note:'Input features must be reproduced identically on FPGA. RTL implementation is not included.'}}
+
+return {Net,gae,exportQ};
+})();
+const trainer=(()=>{
+const {Game,W,H,PH,RANGES,quant}=engine;const {Net,gae,exportQ}=ppo;
+
+
+const defaults={win:20,loss:15,score:2,concede:2,return:0.1,timeout:8};
+const STEPS=1000,GAMMA=.99,LAMBDA=.95;
+function seeded(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const inputs=g=>g.observations().map((v,i)=>quant(v,...RANGES[i])/127.5-1);
+function actorParams(h){return [5,...h].reduce((s,n,i)=>s+(n+1)*[...h,3][i],0)}
+function floatActor(net){const p=net.toJSON();p.architecture[p.architecture.length-1]=3;p.weights[p.weights.length-1]=p.weights.at(-1).slice(0,3*p.architecture.at(-2));p.biases[p.biases.length-1]=p.biases.at(-1).slice(0,3);return p}
+function fixedActor(net){return exportQ(net)}
+function flatten(p){return p.weights.flatMap((a,i)=>[...a,...p.biases[i]])}
+function fixedChoose(actor,g){let x=inputs(g).map(v=>Math.round(v*256));for(let l=0;l<actor.weights.length;l++){
+ const w=actor.weights[l],b=actor.biases[l],y=b.map((v,j)=>{let s=v*256;for(let i=0;i<x.length;i++)s+=w[j*x.length+i]*x[i];s=Math.floor(s/256);if(l<actor.weights.length-1)s=Math.max(0,s);return Math.max(-32768,Math.min(32767,s))});x=y
+ }return x.indexOf(Math.max(...x))}
+function makeEpisode(practice=false,rng=Math.random){
+ const g=new Game(rng);
+ if(practice){g.ball.vx=Math.abs(g.ball.vx);g.ball.x=60+420*rng();g.ball.y=15+(H-30)*rng();g.ball.vy=(rng()*2-1)*270;g.right=(H-PH)*rng()}
+ return {g,ticks:0,practice};
+}
+function predictedY(g){
+ const b=g.ball;if(b.vx<=0)return H/2;
+ const t=Math.max(0,(604-b.x)/b.vx),size=H-12,period=2*size;
+ const y=((b.y-6+b.vy*t)%period+period)%period;return 6+(y>size?period-y:y);
+}
+function potential(g){return g.ball.vx>0?-Math.abs(predictedY(g)-(g.right+PH/2))/(H/2):0}
+function eventStep(e,a,w=defaults){
+ const g=e.g,oldVx=g.ball.vx,oldL=g.score[0],oldR=g.score[1],oldRally=g.rally;
+ g.step(g.computerLeft(),a);e.ticks++;
+ const scored=g.score[1]-oldR,conceded=g.score[0]-oldL,hit=!scored&&!conceded&&oldVx>0&&g.ball.vx<0&&g.rally>oldRally;
+ let reward=w.score*scored-w.concede*conceded+w.return*+hit;
+ let done=false,win=false,draw=false;
+ if(e.practice){done=!!(hit||conceded||e.ticks>=220);if(done&&!hit&&!conceded)reward-=w.concede}
+ else if(g.score[0]>=3||g.score[1]>=3||e.ticks>=2000){
+  done=true;win=g.score[1]>g.score[0];draw=g.score[1]===g.score[0];reward+=win?w.win:draw?-w.timeout:-w.loss;
+ }
+ return {reward,done,hit:+hit,scored,conceded,win:+win,draw:+draw};
+}
+function newEnvs(){return [makeEpisode(false),makeEpisode(true)]}
+function rollout(net,e,steps,w,guide){
+ let reward=0,hits=0,misses=0,points=0,matches=0,wins=0,shots=0;
+ const traj=[];let phi=guide*potential(e.g);
+ for(let i=0;i<steps;i++){
+  const x=inputs(e.g),act=net.act(x),t=eventStep(e,act.a,w),next=t.done?0:guide*potential(e.g);
+  traj.push({x,...act,r:t.reward+GAMMA*next-phi+0.04*next,done:t.done});reward+=t.reward;hits+=t.hit;misses+=t.conceded;points+=t.scored;
+  if(t.done){if(e.practice)shots++;else{matches++;wins+=t.win}e=makeEpisode(e.practice);phi=guide*potential(e.g)}else phi=next;
+ }
+ if(traj.length)gae(traj,GAMMA,LAMBDA,net.forward(inputs(e.g)).v);
+ return {e,traj,reward,hits,misses,points,matches,wins,shots};
+}
+function trainUpdate(net,envs,w,config,lr){
+ const practice=Math.round(STEPS*config.practice/100),a=rollout(net,envs[0],STEPS-practice,w,config.guide),b=rollout(net,envs[1],practice,w,config.guide);
+ const m=net.update([...a.traj,...b.traj],4,lr,config.entropy,64);
+ const stats={reward:a.reward+b.reward,hits:a.hits+b.hits,misses:a.misses+b.misses,points:a.points,matches:a.matches,wins:a.wins,practiceShots:b.shots,practiceHits:b.hits,...m};
+ if(Object.values(stats).some(v=>!Number.isFinite(v)))throw Error('Non-finite training metric');
+ return {envs:[a.e,b.e],stats};
+}
+function evaluate(net,w=defaults,fixed=false,count=12,seedOffset=0,shotCount=count*4){
+ const q=fixed?fixedActor(net):null;let reward=0,wins=0,draws=0,returns=0,misses=0;
+ for(let i=0;i<count;i++){
+  const e=makeEpisode(false,seeded(9297+seedOffset+i*31));
+  for(let j=0;j<2000;j++){const t=eventStep(e,fixed?fixedChoose(q,e.g):net.greedy(inputs(e.g)),w);reward+=t.reward;returns+=t.hit;misses+=t.conceded;if(t.done){wins+=t.win;draws+=t.draw;break}}
+ }
+ let shotHits=0;
+ for(let i=0;i<shotCount;i++){const e=makeEpisode(true,seeded(62303+seedOffset+i*197));for(let j=0;j<220;j++){const t=eventStep(e,fixed?fixedChoose(q,e.g):net.greedy(inputs(e.g)),w);if(t.done){shotHits+=t.hit;break}}}
+ return {reward:reward/count,wins,draws,matches:count,returns,misses,shotHits,shotCount};
+}
+
+return {defaults,STEPS,seeded,inputs,actorParams,floatActor,fixedActor,flatten,fixedChoose,makeEpisode,predictedY,potential,eventStep,newEnvs,trainUpdate,evaluate};
+})();
+const ui=(()=>{
+const {Game,W,H,PH,BR,ACTIONS}=engine;const {Net}=ppo;const T=trainer;
+
+
+
+function initRL({onPlay,onTab}){
+ const $=id=>document.getElementById(id),presetList=['4,4','8,8','16,16','16,32','32,32','64,64'],fields=[1,2,3,4].map(i=>$('layer-'+i)),rows=[1,2,3,4].map(i=>$('layer-row-'+i));
+ const keys=Object.keys(T.defaults),fmt=n=>Number.isFinite(n)?n.toFixed(2):'—',pct=(a,b)=>b?(100*a/b).toFixed(1)+'%':'—';
+ let hidden=[4,4],net=new Net(5,hidden,3),weights={...T.defaults},config={guide:2,entropy:.02,practice:75},envs=T.newEnvs(),history=[],updates=0,latest=null,base=null,evalFloat=null,evalFixed=null,training=false,busy=false,validating=false,preview=new Game(),previewTicks=0,active=false,cachedFixed=null;
+ const status=(id,message)=>$(id).textContent=message;
+ function validHidden(h){return Array.isArray(h)&&h.length>=1&&h.length<=4&&h.every(n=>Number.isInteger(n)&&n>=2&&n<=128)}
+ function proposed(){return fields.slice(0,Number($('layer-count').value)).map(x=>x.value===''?NaN:Number(x.value))}
+ function showProposed(){const h=proposed();rows.forEach((r,i)=>r.hidden=i>=Number($('layer-count').value));$('preset').value=presetList.includes(h.join(','))?h.join(','):'';status('proposed-arch',validHidden(h)?h.join(' → '):'Invalid');status('proposed-params',validHidden(h)?T.actorParams(h).toLocaleString()+' parameters · '+(2*T.actorParams(h)).toLocaleString()+' bytes Q8.8':'Each layer needs 2–128 neurons');status('arch-status',h.join(',')===hidden.join(',')?'Current architecture':'Proposed architecture — build to apply')}
+ function setProposed(h){$('layer-count').value=String(h.length);fields.forEach((f,i)=>f.value=String(h[i]??16));showProposed()}
+ function sync(){setProposed(hidden);for(const k of keys)$('reward-'+k).value=String(weights[k]);$('guide').value=String(config.guide);$('entropy').value=String(config.entropy);$('practice').value=String(config.practice);status('reward-status','Current applied rewards');chart()}
+ function changed(){cachedFixed=null;evalFixed=null}
+ function clearMetrics(){history=[];latest=null;base=null;evalFloat=null;evalFixed=null;status('validation-status','Not yet validated for this configuration.');$('validation-rows').textContent='';chart()}
+ function idle(){if(busy||validating){status('train-status','Pause training or finish validation first.');return false}return true}
+ function evalText(e){return e?pct(e.wins,e.matches)+' wins · '+pct(e.shotHits,e.shotCount)+' returns · '+fmt(e.reward)+' reward':'—'}
+ function chart(){
+  const c=$('reward-chart'),x=c.getContext('2d'),N=history.length,first=updates-N+1,L=62,R=c.width-20,B=c.height-40,U=18;
+  x.clearRect(0,0,c.width,c.height);x.font='13px system-ui';x.fillStyle='#9baebf';
+  if(N){let lo=Math.min(...history),hi=Math.max(...history),pad=Math.max(1,(hi-lo)*.08);lo-=pad;hi+=pad;
+   const px=i=>L+(N===1?1:i/(N-1))*(R-L),py=v=>B-(v-lo)/(hi-lo)*(B-U);
+   x.textAlign='right';x.textBaseline='middle';for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=py(v);x.strokeStyle='#293e50';x.lineWidth=1;x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();x.fillText(v.toFixed(1),L-8,y)}
+   x.textAlign='center';x.textBaseline='top';for(let j=0;j<=(N>1?4:0);j++){let k=N>1?Math.round(j*(N-1)/4):0;x.fillText(String(first+k),px(k),B+7)}
+   let sum=0,avg=[];for(let i=0;i<N;i++){sum+=history[i];if(i>=25)sum-=history[i-25];avg.push(sum/Math.min(i+1,25))}
+   function trace(values,color,width){x.strokeStyle=color;x.lineWidth=width;x.beginPath();let stride=Math.max(1,Math.floor(N/1600));for(let i=0;i<N;i+=stride)i?x.lineTo(px(i),py(values[i])):x.moveTo(px(i),py(values[i]));if(N>1)x.lineTo(px(N-1),py(values[N-1]));x.stroke()}
+   trace(history,'#6995c2',1);trace(avg,'#62e6c3',2.5);x.beginPath();x.fillStyle='#f5ce73';x.arc(px(N-1),py(history[N-1]),4,0,Math.PI*2);x.fill();x.fillStyle='#9baebf';x.fillText('Cumulative PPO updates',(L+R)/2,c.height-15);
+   status('mean-reward',fmt(avg.at(-1)));status('latest-reward',fmt(history.at(-1)));
+  }else{x.textAlign='center';x.textBaseline='middle';x.fillText('Start PPO training to record rewards.',c.width/2,c.height/2);status('mean-reward','—');status('latest-reward','—')}
+  status('total-updates',updates.toLocaleString());status('chart-range',N?'Updates '+first.toLocaleString()+'–'+updates.toLocaleString()+' · '+N.toLocaleString()+' rollouts':'No recorded rollouts');
+  status('hit-stat',latest?latest.hits+' / '+latest.misses:'—');status('arch','Actor 5 → '+hidden.join(' → ')+' → 3 · '+T.actorParams(hidden).toLocaleString()+' parameters | critic output 1');
+  status('eval-base',evalText(base));status('eval-current',evalText(evalFloat));status('eval-fixed',evalText(evalFixed));
+ }
+ function quickEvaluate(both=false){evalFloat={...T.evaluate(net,weights,false),update:updates};if(!base)base={...evalFloat};if(both)evalFixed={...T.evaluate(net,weights,true),update:updates};status('eval-status','Evaluated at update '+updates+' · '+evalFloat.wins+'/12 wins, '+evalFloat.draws+'/12 draws.');chart()}
+ function tab(showRL){active=showRL;$('rl-panel').hidden=!showRL;$('game-panel').hidden=showRL;for(const [key,isActive] of [['tab-game',!showRL],['tab-rl',showRL]]){$(key).classList.toggle('active',isActive);$(key).setAttribute('aria-selected',String(isActive))}onTab();if(!showRL&&training)training=false}
+ $('tab-game').onclick=()=>tab(false);$('tab-rl').onclick=()=>tab(true);$('play-trained').onclick=()=>{tab(false);onPlay()};
+ $('preview-reset').onclick=()=>{preview=new Game();previewTicks=0};
+ $('preset').onchange=()=>{if($('preset').value)setProposed($('preset').value.split(',').map(Number))};$('layer-count').onchange=showProposed;fields.forEach(f=>f.oninput=showProposed);
+ $('build').onclick=()=>{if(!idle())return;const h=proposed();if(!validHidden(h))return status('arch-status','Use 1–4 layers of 2–128 neurons.');if(!confirm('Discard existing network weights and training history?'))return;hidden=h;net=new Net(5,h,3);envs=T.newEnvs();updates=0;changed();clearMetrics();setProposed(hidden);status('arch-status','New network initialized')};
+ $('reward-defaults').onclick=()=>{for(const k of keys)$('reward-'+k).value=String(T.defaults[k]);status('reward-status','Defaults entered — click Apply rewards')};
+ for(const k of keys)$('reward-'+k).oninput=()=>status('reward-status','Edited values — click Apply rewards');
+ $('apply-rewards').onclick=()=>{if(!idle())return;const w=Object.fromEntries(keys.map(k=>[k,$('reward-'+k).value===''?NaN:Number($('reward-'+k).value)]));if(Object.values(w).some(v=>!Number.isFinite(v)||v<0||v>100))return status('reward-status','All reward magnitudes must be 0–100.');if(keys.every(k=>w[k]===weights[k]))return status('reward-status','Unchanged; reward history retained.');weights=w;net.resetOptimizer();envs=T.newEnvs();clearMetrics();status('reward-status','Applied; weights retained, new reward curve.')};
+ function validConfig(c){return c&&Number.isFinite(c.guide)&&c.guide>=0&&c.guide<=10&&Number.isFinite(c.entropy)&&c.entropy>=0&&c.entropy<=.2&&[0,25,50,75,100].includes(c.practice)}
+ $('train').onclick=async()=>{
+  if(!idle())return;if(proposed().join(',')!==hidden.join(','))return status('train-status','Build the proposed architecture first.');
+  if(keys.some(k=>$('reward-'+k).value===''||Number($('reward-'+k).value)!==weights[k]))return status('train-status','Apply edited rewards first.');
+  const n=Number($('updates').value),lr=Number($('lr').value),next={guide:Number($('guide').value),entropy:Number($('entropy').value),practice:Number($('practice').value)};
+  if(!Number.isInteger(n)||n<1||n>10000||!(lr>0&&lr<=.01)||!validConfig(next))return status('train-status','Invalid training parameters.');
+  if(Object.keys(next).some(k=>next[k]!==config[k])){config=next;net.resetOptimizer();envs=T.newEnvs();clearMetrics()}
+  busy=training=true;$('train').disabled=true;let recorded=0;
+  try{if(!base)quickEvaluate();for(let i=0;i<n&&training;i++){
+   const z=T.trainUpdate(net,envs,weights,config,lr);envs=z.envs;latest=z.stats;updates++;recorded++;history.push(latest.reward);if(history.length>10000)history.shift();changed();status('train-status','Run '+recorded+' / '+n+' · '+updates+' total updates · '+(updates*T.STEPS).toLocaleString()+' simulated actions');
+   if(updates%25===0)quickEvaluate();else chart();await new Promise(r=>setTimeout(r,0))
+  }quickEvaluate(true);status('train-status','Recorded '+recorded+' additional updates; '+updates+' total.')}
+  catch(e){status('train-status','Training stopped: '+e.message);console.error(e)}finally{training=busy=false;$('train').disabled=false;chart()}
+ };
+ $('train-pause').onclick=()=>training=false;
+ $('evaluate').onclick=()=>{if(idle())quickEvaluate(true)};
+ function saveFile(name,text,type='application/json'){const url=URL.createObjectURL(new Blob([text],{type})),link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+ function checkpoint(){return {format:'fpga-pong-ppo-checkpoint-v2',hidden: hidden.slice(),network:net.toJSON(),optimizer:net.optimizerState(),weights:{...weights},config:{...config},lr:Number($('lr').value),history:history.slice(),updates,latest,base,evalFloat,evalFixed}}
+ function validateNet(c,n){return c&&JSON.stringify(c.architecture)===JSON.stringify(n.layers)&&['weights','biases'].every(k=>Array.isArray(c[k])&&c[k].length===n.W.length&&c[k].every((a,i)=>Array.isArray(a)&&a.length===(k==='weights'?n.W[i]:n.B[i]).length&&a.every(Number.isFinite)))}
+ function loadPolicy(c){
+  if(!idle())return;
+  if(c?.format==='fpga-pong-ppo-checkpoint-v2'){
+   if(!validHidden(c.hidden)||!validConfig(c.config)||!keys.every(k=>Number.isFinite(c.weights?.[k])&&c.weights[k]>=0&&c.weights[k]<=100)||!Number.isInteger(c.updates)||c.updates<0||!Array.isArray(c.history)||c.history.length>c.updates||!c.history.every(Number.isFinite))throw Error('Invalid Pong checkpoint metadata');
+   const n=new Net(5,c.hidden,3);if(!validateNet(c.network,n))throw Error('Invalid actor/critic parameters');n.load(c.network);n.restoreOptimizer(c.optimizer);
+   net=n;hidden=c.hidden;weights=c.weights;config=c.config;updates=c.updates;history=c.history.slice(-10000);latest=c.latest??null;base=c.base??null;evalFloat=c.evalFloat??null;evalFixed=c.evalFixed??null;envs=T.newEnvs();$('lr').value=String(c.lr??.0007);cachedFixed=null;sync();status('checkpoint-status','Loaded checkpoint; PPO can continue.');return;
+  }
+  // Actor-only export and the original evolutionary Pong JSON can seed PPO.
+  const shape=c?.shape??c?.architecture,h=shape?.slice(1,-1);
+  if(!Array.isArray(shape)||shape[0]!==5||shape.at(-1)!==3||!validHidden(h))throw Error('Expected Pong policy or PPO checkpoint');
+  const n=new Net(5,h,3);let W=[],B=[];
+  if(c.weights?.every(Number.isFinite)){let at=0;for(let l=1;l<shape.length;l++){let m=shape[l-1]*shape[l];W.push(c.weights.slice(at,at+m));at+=m;B.push(c.weights.slice(at,at+shape[l]));at+=shape[l]}if(at!==c.weights.length)throw Error('Incorrect actor parameter count')}
+  else{W=c.weights;B=c.biases}
+  if(!Array.isArray(W)||!Array.isArray(B)||W.length!==shape.length-1||B.length!==W.length||!W.every((a,i)=>Array.isArray(a)&&a.length===shape[i]*shape[i+1]&&a.every(Number.isFinite))||!B.every((a,i)=>Array.isArray(a)&&a.length===shape[i+1]&&a.every(Number.isFinite)))throw Error('Invalid actor weights');
+  for(let l=0;l<W.length;l++){for(let i=0;i<W[l].length;i++)n.W[l][i]=W[l][i];for(let i=0;i<B[l].length;i++)n.B[l][i]=B[l][i]}
+  net=n;hidden=h;updates=0;envs=T.newEnvs();changed();clearMetrics();sync();status('checkpoint-status','Actor imported; critic initialized separately in shared output layer. Ready to fine-tune with PPO.');
+ }
+ $('save').onclick=()=>saveFile('pong-ppo-checkpoint.json',JSON.stringify(checkpoint(),null,2));
+ $('local').onclick=()=>{try{localStorage.setItem('pong-ppo-v7',JSON.stringify(checkpoint()));status('checkpoint-status','Saved browser checkpoint.')}catch(e){status('checkpoint-status',e.message)}};
+ $('restore').onclick=()=>{try{loadPolicy(JSON.parse(localStorage.getItem('pong-ppo-v7')||'null'))}catch(e){status('checkpoint-status',e.message)}};
+ $('load').onchange=async e=>{try{loadPolicy(JSON.parse(await e.target.files[0].text()))}catch(err){status('checkpoint-status',err.message)}e.target.value=''};
+ $('export-policy').onclick=()=>{const p=T.floatActor(net);saveFile('pong-actor.json',JSON.stringify({format:'fpga-pong-policy-v1',algorithm:'PPO',shape:p.architecture,activation:'relu',input:'UART q / 127.5 - 1',actionOrder:ACTIONS,weights:T.flatten(p),q8_8:T.flatten(T.fixedActor(net)),fractionalBits:8},null,2))};
+ $('export-q').onclick=()=>saveFile('pong-actor-q8_8.json',JSON.stringify(T.fixedActor(net),null,2));
+ $('export-weights').onclick=()=>saveFile('pong-actor-weights.hex',T.flatten(T.fixedActor(net)).map(v=>(v&65535).toString(16).padStart(4,'0')).join('\n')+'\n','text/plain');
+ let cancel=false;
+ $('cancel-validation').onclick=()=>cancel=true;
+ $('validate').onclick=async()=>{
+  if(!idle())return;validating=true;cancel=false;$('validate').disabled=true;$('cancel-validation').disabled=false;$('validation-rows').textContent='';
+  try{for(let set=0;set<3&&!cancel;set++){
+   let scores=[{wins:0,shotHits:0},{wins:0,shotHits:0}];
+   for(let start=0;start<500&&!cancel;start+=20){
+    for(let f=0;f<2;f++){const r=T.evaluate(net,weights,!!f,20,1000000*set+start*197,20);scores[f].wins+=r.wins;scores[f].shotHits+=r.shotHits}
+    status('validation-status','Set '+(set+1)+' / 3 · '+(start+20)+' / 500 matches in each precision');await new Promise(r=>setTimeout(r,0))
+   }
+   if(cancel)break;const row=document.createElement('tr');for(const v of [set+1,pct(scores[0].wins,500),pct(scores[1].wins,500),pct(scores[0].shotHits,500),pct(scores[1].shotHits,500)]){let td=document.createElement('td');td.textContent=v;row.append(td)}$('validation-rows').append(row);
+  }status('validation-status',cancel?'Validation canceled.':'Validation finished; compare each win rate to the 90% target.')}
+  catch(e){status('validation-status','Validation stopped: '+e.message)}finally{validating=false;$('validate').disabled=false;$('cancel-validation').disabled=true}
+ };
+ function renderPreview(){const c=$('rl-game').getContext('2d');c.fillStyle='#070f19';c.fillRect(0,0,W,H);c.fillStyle='#26425a';for(let y=8;y<H;y+=24)c.fillRect(W/2-1,y,2,12);c.fillStyle='#93b8ff';c.fillRect(20,preview.left,10,PH);c.fillStyle='#62e6c3';c.fillRect(610,preview.right,10,PH);c.fillStyle='#f5fbff';c.beginPath();c.arc(preview.ball.x,preview.ball.y,BR,0,Math.PI*2);c.fill();status('preview-left',preview.score[0]);status('preview-right',preview.score[1]);status('preview-action',ACTIONS[preview.action])}
+ sync();
+ return {choose(g,fixed=false){if(!fixed)return net.greedy(T.inputs(g));if(!cachedFixed)cachedFixed=T.fixedActor(net);return T.fixedChoose(cachedFixed,g)},tick(){if(!active)return;if(preview.score.some(s=>s>=3)||previewTicks>=2000){status('preview-outcome','Match ended');preview=new Game();previewTicks=0}else{preview.step(preview.computerLeft(),net.greedy(T.inputs(preview)));previewTicks++;status('preview-outcome','In play')}renderPreview()}};
+}
+
+return {initRL};
+})();
+const {initRL}=ui;
+const {Game,W,H,PH,BR,PERIOD,ACTIONS,ReplyParser}=engine;
+
+
+const $=id=>document.getElementById(id);
+const game=new Game(),ctx=$('game').getContext('2d'),keys=new Set();
+const names=['Ball X','Ball Y','Velocity X','Velocity Y','Paddle Y'];
+let running=false,port=null,reader=null,writer=null,readTask=null,writeTask=null,connecting=false,closing=false,fault=false,pending=null,serialAction=1;
+let parser=new ReplyParser(),tx=0,rx=0,bad=0,txTimes=[],lines=[],dirty=true;
+const encoder=new TextEncoder();
+const isExternal=()=>['arduino','fpga'].includes($('mode').value);
+const connected=()=>!!port&&!closing&&!connecting&&!fault;
+function log(direction,message){
+  lines.push(new Date().toLocaleTimeString('en-GB',{hour12:false})+'  '+direction.padEnd(4)+'  '+message);
+  if(lines.length>100)lines.shift();dirty=true;
+}
+function status(message){$('status').textContent=message;$('serial-dot').classList.toggle('connected',connected());}
+function buttons(){
+  $('connect').disabled=!!port||connecting||closing;
+  $('disconnect').disabled=!port||connecting||closing;
+  $('pause').textContent=running?'Pause game':'Start game';
+  $('game-state').textContent=running?'In play':'Paused';
+}
+function stop(){running=false;serialAction=1;game.action=1;keys.clear();if(pending)pending.discard=true;buttons();}
+function fail(message){fault=true;stop();status(message+' — disconnect and reconnect.');log('ERR',message);}
+function toggle(){
+  if(running){stop();return;}
+  if(isExternal()&&!connected()){status('Connect your controller before starting.');return;}
+  running=true;buttons();
+}
+function modeChanged(){
+  stop();
+  const mode=$('mode').value;
+  $('opponent-label').textContent={human:'PLAYER 2 · YOU',baseline:'PLAYER 2 · BROWSER',learned:'PLAYER 2 · RL POLICY',fixed:'PLAYER 2 · RL Q8.8',arduino:'PLAYER 2 · ARDUINO',fpga:'PLAYER 2 · DE10-LITE'}[mode];
+  $('right-keys').textContent=mode==='human'?'↑ / ↓ or W / S':mode==='baseline'?'Rule-based':mode==='learned'?'Learned policy':mode==='fixed'?'Fixed-point policy':'UART action';
+  $('mode-help').textContent={human:'Use the arrow keys or W/S to control Player 2 on the right. Player 1 is always the computer.',baseline:'A simple ball-following controller, not reinforcement learning.',learned:'Current neural policy from the RL Training tab. Train or import first.',fixed:'Same RL network using signed Q8.8 fixed-point inference.',arduino:'Arduino receives five state values and returns an action over USB serial.',fpga:'DE10-Lite receives state via a 3.3 V USB-UART adapter and returns an action.'}[mode];
+  if(isExternal()&&!port)status('Serial disconnected — connect to play.');
+}
+function resetGame(resetScore){
+  if(pending)pending.discard=true;
+  serialAction=1;
+  if(resetScore)game.reset();else game.serve();
+}
+async function connect(){
+  if(!serialAPI){status('Web Serial unavailable. Use desktop Chrome or Edge over HTTPS/localhost.');return;}
+  if(port||connecting||closing)return;
+  connecting=true;buttons();
+  let chosen;let opened=false;
+  try{
+    chosen=await serialAPI.requestPort();
+    await chosen.open({baudRate:115200,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});opened=true;
+    reader=chosen.readable.getReader();writer=chosen.writable.getWriter();port=chosen;
+    fault=false;parser=new ReplyParser();pending=null;serialAction=1;
+    connecting=false;buttons();status('Serial connected — ready');if(!isExternal()){$('mode').value='fpga';modeChanged()}log('INFO','115200 baud · 8-N-1');
+    readTask=receive(reader);
+  }catch(e){
+    if(reader){reader.releaseLock();reader=null;}if(writer){writer.releaseLock();writer=null;}
+    if(opened){try{await chosen.close();}catch{}}
+    port=null;status(e.name==='NotFoundError'?'No port selected — human mode is available.':'Connection failed: '+e.message);
+  }finally{connecting=false;buttons();}
+}
+async function receive(localReader){
+  const decoder=new TextDecoder();
+  try{
+    while(true){
+      const {value,done}=await localReader.read();if(done)break;
+      for(const reply of parser.push(decoder.decode(value,{stream:true}))){
+        if(reply.action===null){bad++;log('BAD',reply.line);continue;}
+        rx++;log('RX',reply.line+'  '+ACTIONS[reply.action]);
+        if(pending&&!fault){
+          const accept=!pending.discard&&running&&isExternal();
+          pending=null;if(accept)serialAction=reply.action;
+        }
+      }
+    }
+    if(!closing)fail('Serial stream closed');
+  }catch(e){if(!closing)fail('Serial read error: '+e.message);}
+}
+function send(){
+  if(!connected()||!writer||pending||writeTask)return;
+  const packet=game.packet();
+  pending={at:performance.now(),discard:false};
+  tx++;txTimes.push(performance.now());log('TX',packet.trim());
+  writeTask=writer.write(encoder.encode(packet)).catch(e=>{if(!closing)fail('Serial write error: '+e.message);}).finally(()=>{writeTask=null;});
+}
+async function disconnect(){
+  if(!port||closing)return;
+  closing=true;stop();buttons();status('Closing serial…');
+  const old=port;let error=null;
+  try{
+    if(reader){try{await reader.cancel();}catch(e){error=e;}await readTask;reader.releaseLock();}
+    if(writer){if(writeTask){try{await writer.abort();}catch(e){error=e;}await writeTask;}writer.releaseLock();}
+    await old.close();
+  }catch(e){error=e;}
+  finally{reader=writer=port=readTask=writeTask=pending=null;closing=false;fault=false;buttons();status(error?'Disconnect warning: '+error.message:'Serial disconnected');log('INFO','Disconnected');}
+}
+function humanMovement(){return ((keys.has('arrowup')||keys.has('w'))?-1:0)+((keys.has('arrowdown')||keys.has('s'))?1:0)+1;}
+function tick(){
+  rl.tick();
+  const now=performance.now();
+  if(pending&&now-pending.at>200&&!fault&&!closing){fail('No action reply within 200 ms');}
+  if(running){
+    const mode=$('mode').value;
+    if(isExternal()&&!connected()){stop();return;}
+    if(isExternal())send();
+    const right=mode==='human'?humanMovement():mode==='baseline'?game.baseline():mode==='learned'||mode==='fixed'?rl.choose(game,mode==='fixed'):serialAction;
+    const oldScore=game.score.join(',');
+    game.step(game.computerLeft(),right);
+    if(oldScore!==game.score.join(',')&&isExternal()){serialAction=1;if(pending)pending.discard=true;}
+  }
+}
+function draw(){
+  ctx.fillStyle='#070f19';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#1a3044';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.fillStyle='#26425a';for(let y=8;y<H;y+=24)ctx.fillRect(W/2-1,y,2,12);
+  ctx.fillStyle='#93b8ff';ctx.fillRect(20,game.left,10,PH);
+  ctx.fillStyle='#62e6c3';ctx.fillRect(610,game.right,10,PH);
+  ctx.fillStyle='#f5fbff';ctx.beginPath();ctx.arc(game.ball.x,game.ball.y,BR,0,Math.PI*2);ctx.fill();
+  $('score-left').textContent=game.score[0];$('score-right').textContent=game.score[1];$('rally').textContent=game.rally;
+  if(!running){ctx.fillStyle='#070f19b0';ctx.fillRect(0,0,W,H);ctx.fillStyle='#edf5fa';ctx.textAlign='center';ctx.font='bold 23px system-ui';ctx.fillText('Press Start game',W/2,H/2);}
+  requestAnimationFrame(draw);
+}
+function telemetry(){
+  const raw=game.observations(),packet=game.packet(),q=packet.trim().split(',');
+  $('observations').innerHTML=names.map((name,i)=>'<tr><td>'+name+'</td><td>'+raw[i].toFixed(1)+'</td><td>'+q[i]+'</td></tr>').join('');
+  $('packet').textContent=packet.trim()+'\\n';$('action').textContent=ACTIONS[game.action];$('action-code').textContent=game.action;
+  $('tx-count').textContent=tx;$('rx-count').textContent=rx;$('bad-count').textContent=bad;
+  txTimes=txTimes.filter(t=>performance.now()-t<1000);$('rate').textContent=txTimes.length+' Hz';
+  if(dirty){$('log').textContent=lines.length?lines.join('\n'):'No serial messages.';$('log').scrollTop=$('log').scrollHeight;dirty=false;}
+}
+$('connect').onclick=connect;$('disconnect').onclick=disconnect;$('mode').onchange=modeChanged;
+$('ball-speed').oninput=()=>{
+  const speed=game.setSpeedScale(Number($('ball-speed').value));
+  $('speed-value').textContent=speed.toFixed(1)+'×';
+  telemetry();
+};
+$('pause').onclick=toggle;$('serve').onclick=()=>resetGame(false);$('reset').onclick=()=>resetGame(true);
+$('clear-log').onclick=()=>{lines=[];tx=rx=bad=0;txTimes=[];dirty=true;};
+window.addEventListener('keydown',e=>{
+  if($('game-panel').hidden||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))return;
+  const k=e.key.toLowerCase();if(['w','s','arrowup','arrowdown'].includes(k)){e.preventDefault();keys.add(k);}
+});
+window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+window.addEventListener('blur',()=>keys.clear());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+for(const btn of document.querySelectorAll('[data-key]')){
+  const k=btn.dataset.key;
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);keys.add(k);});
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(name,()=>keys.delete(k));
+}
+let serialAPI;try{serialAPI=globalThis.navigator?.serial}catch{}
+if(serialAPI)serialAPI.addEventListener?.('disconnect',e=>{if(port&&(e.target===port||e.port===port))fail('Controller unplugged');});
+const rl=initRL({onPlay:()=>{$('mode').value='learned';modeChanged();resetGame(true);},onTab:()=>stop()});
+modeChanged();buttons();telemetry();requestAnimationFrame(draw);
+setInterval(tick,PERIOD);setInterval(telemetry,100);$('boot-status').hidden=true;
+
+window.__pongReady=true;
+}catch(e){window.__pongError(e.message||String(e));console.error(e)}})();</script>
 </body></html>

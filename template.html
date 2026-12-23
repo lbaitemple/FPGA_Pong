@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPGA Pong Lab — PPO V7</title>
+<!-- INLINE_STYLES -->
+</head>
+<body>
+<main>
+<p id="boot-status" role="alert" class="card">Starting PPO V7… If this persists, enable JavaScript in desktop Chrome or Edge.</p>
+<header><div><p class="eyebrow">DIGITAL CIRCUIT DESIGN LAB</p><h1>FPGA Pong Lab <small class="version">PPO V7</small></h1><p class="subtitle">Play, observe, and control a paddle with your own hardware.</p></div><span class="chip"><span class="dot"></span> 50 Hz control</span></header>
+<nav class="tabs" role="tablist" aria-label="Lab views"><button id="tab-game" role="tab" aria-selected="true" aria-controls="game-panel" class="active">Play Pong</button><button id="tab-rl" role="tab" aria-selected="false" aria-controls="rl-panel">RL Training · Rewards &amp; Network</button></nav>
+<div id="game-panel" role="tabpanel" aria-labelledby="tab-game">
+<div class="layout">
+<section class="card arena" aria-label="Game">
+<div class="scoreboard"><div><span>PLAYER 1 · COMPUTER</span><strong id="score-left">0</strong><small>Automatic opponent</small></div><div class="center-score"><span>RALLY</span><strong id="rally">0</strong><small id="game-state">Ready to play</small></div><div><span id="opponent-label">PLAYER 2 · YOU</span><strong id="score-right">0</strong><small id="right-keys">↑ / ↓ or W / S</small></div></div>
+<canvas id="game" width="640" height="360" aria-label="Paddle ball game: left and right paddles bounce a moving ball"></canvas>
+<div class="game-controls"><button class="primary" id="pause">Start game</button><button id="serve">Random serve</button><button id="reset">Reset score</button></div>
+<div class="speed-control">
+  <div class="speed-heading"><label for="ball-speed">Ball speed</label><output id="speed-value" for="ball-speed">1.0×</output></div>
+  <input id="ball-speed" type="range" min="0.5" max="3" step="0.1" value="1" aria-label="Ball speed multiplier">
+  <div class="speed-labels"><span>0.5× Slow</span><span>3.0× Fast</span></div>
+  <p class="muted small">Paddles and UART stay at 50 Hz. RL training uses 1.0×; faster balls may exceed the UART velocity range.</p>
+</div>
+<div class="touch-controls"><span class="muted small">Player 2 manual controls</span><div><button data-key="arrowup" aria-label="Right paddle up">↑</button><button data-key="arrowdown" aria-label="Right paddle down">↓</button></div></div>
+</section>
+<aside>
+<section class="card controls"><h2>Right paddle controller</h2><label for="mode">Control mode</label><select id="mode"><option value="human">Human / keyboard</option><option value="baseline">Browser baseline (rule-based)</option><option value="learned">Trained RL policy</option><option value="fixed">Trained RL policy (Q8.8)</option><option value="arduino">Arduino / USB serial</option><option value="fpga">DE10-Lite / USB-UART</option></select>
+<p id="mode-help" class="muted">Use the arrow keys or W/S to control Player 2 on the right. Player 1 is always the computer.</p>
+<div class="serial-status"><span class="dot" id="serial-dot"></span><span id="status" role="status">Serial disconnected</span></div>
+<div class="actions"><button id="connect">Connect serial</button><button id="disconnect" disabled>Disconnect</button></div>
+<p class="muted small">115200 baud · 8-N-1 · Desktop Chrome / Edge, HTTPS or localhost</p>
+</section>
+<section class="card"><div class="section-head"><h2>Live observations</h2><span class="tag">0–255</span></div>
+<table><thead><tr><th>State</th><th>Raw</th><th>UART</th></tr></thead><tbody id="observations"></tbody></table>
+<div class="action-display"><span>RIGHT PADDLE ACTION</span><strong id="action">STAY</strong><span id="action-code">1</span></div></section>
+</aside>
+</div>
+<section class="card monitor"><div class="section-head"><div><h2>Serial monitor</h2><p class="muted small">Five decimal bytes out, one action code back. Newline terminates each message.</p></div><button id="clear-log">Clear</button></div>
+<div class="metrics"><div><span>TX packets</span><strong id="tx-count">0</strong></div><div><span>RX actions</span><strong id="rx-count">0</strong></div><div><span>Invalid replies</span><strong id="bad-count">0</strong></div><div><span>TX rate</span><strong id="rate">0 Hz</strong></div></div>
+<div class="packet"><span>NEXT STATE PACKET</span><code id="packet"></code></div>
+<pre id="log" aria-label="Live serial message history" tabindex="0">Connect a controller to begin.</pre>
+</section>
+</div>
+<div id="rl-panel" role="tabpanel" aria-labelledby="tab-rl" hidden>
+  <div class="rl-heading"><div><h2>PPO training</h2><p id="arch" class="muted">Actor 5 → 4 → 4 → 3 · 59 parameters</p></div><span class="chip">50 Hz simulation</span></div>
+  <div class="ppo-grid">
+    <section class="card controls">
+      <h2>Actor Network — Hidden Layer Configuration</h2>
+      <div class="network-bar"><span>5 inputs</span><b>→</b><strong id="proposed-arch">4 → 4</strong><b>→</b><span>3 actions</span></div>
+      <p id="proposed-params" class="muted small">59 parameters · 118 bytes Q8.8</p>
+      <div class="form-grid">
+        <label>Preset<select id="preset"><option value="">Custom</option><option value="4,4" selected>4 × 4 (hardware default)</option><option value="8,8">8 × 8</option><option value="16,16">16 × 16</option><option value="16,32">16 × 32</option><option value="32,32">32 × 32</option><option value="64,64">64 × 64</option></select></label>
+        <label>Number of hidden layers<select id="layer-count"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></label>
+        <label id="layer-row-1">Hidden layer 1<input id="layer-1" type="number" value="4" min="2" max="128"></label>
+        <label id="layer-row-2">Hidden layer 2<input id="layer-2" type="number" value="4" min="2" max="128"></label>
+        <label id="layer-row-3" hidden>Hidden layer 3<input id="layer-3" type="number" value="16" min="2" max="128"></label>
+        <label id="layer-row-4" hidden>Hidden layer 4<input id="layer-4" type="number" value="16" min="2" max="128"></label>
+      </div>
+      <button class="primary" id="build">Build new network</button><p id="arch-status" class="muted small"></p>
+      <p class="muted small">Changing architecture resets weights. Actor and critic share hidden layers. FPGA RTL must match the exported actor architecture.</p>
+    </section>
+    <section class="card"><h2>Reward Function — Editable Weights</h2><p class="muted small">Penalty magnitudes are subtracted.</p>
+      <div class="reward-fields">
+        <label for="reward-win">Win match <span>+</span></label><input id="reward-win" type="number" min="0" max="100" step="0.1" value="20">
+        <label for="reward-loss">Lose match <span>−</span></label><input id="reward-loss" type="number" min="0" max="100" step="0.1" value="15">
+        <label for="reward-score">Score a point <span>+</span></label><input id="reward-score" type="number" min="0" max="100" step="0.1" value="2">
+        <label for="reward-concede">Concede a point <span>−</span></label><input id="reward-concede" type="number" min="0" max="100" step="0.1" value="2">
+        <label for="reward-return">Successful return <span>+</span></label><input id="reward-return" type="number" min="0" max="100" step="0.1" value="0.1">
+        <label for="reward-timeout">Draw <span>−</span></label><input id="reward-timeout" type="number" min="0" max="100" step="0.1" value="8">
+      </div>
+      <div class="actions"><button id="apply-rewards" class="primary">Apply rewards</button><button id="reward-defaults">Restore defaults</button></div><p id="reward-status" class="muted small" role="status">Current applied rewards</p>
+      <p class="muted small">Matches end at 3 points or 40 simulated seconds. Changed rewards start a new comparison curve without resetting the weights.</p>
+    </section>
+    <section class="card controls"><h2>PPO Training Controls</h2>
+      <div class="form-grid"><label>Updates per run<input id="updates" type="number" value="100" min="1" max="10000"></label><label>Learning rate<input id="lr" type="number" value="0.0007" min="0.00001" max="0.01" step="0.0001"></label>
+      <label>Entropy coefficient<input id="entropy" type="number" value="0.02" min="0" max=".2" step=".005"></label><label>Intercept guidance<input id="guide" type="number" value="2" min="0" max="10" step=".25"></label>
+      <label>Shot practice actions<select id="practice"><option value="0">0% · Full matches</option><option value="25">25% practice</option><option value="50">50% practice</option><option value="75" selected>75% practice</option><option value="100">100% practice</option></select></label></div>
+      <div class="actions"><button id="train" class="primary">Start PPO training</button><button id="train-pause">Pause</button></div><p id="train-status" role="status" class="muted small">Ready</p>
+      <p class="muted small">1,000 actions/update · four shuffled PPO epochs · Adam · GAE. Shot practice ends at a return/miss. Intercept guidance adds a training-only signal; 0 disables it. Gameplay and FPGA inputs remain unchanged.</p>
+    </section>
+    <section class="card"><h2>Checkpoints &amp; FPGA Actor Export</h2>
+      <div class="actions"><button id="save" class="primary">Save checkpoint JSON</button><button id="local">Save in browser</button><button id="restore">Restore browser checkpoint</button></div>
+      <label for="load">Load checkpoint or legacy/float policy JSON</label><input id="load" type="file" accept=".json,application/json">
+      <div class="actions"><button id="export-policy">Export float actor JSON</button><button id="export-q">Export Q8.8 JSON</button><button id="export-weights">Export FPGA weights HEX</button></div>
+      <p id="checkpoint-status" role="status" class="muted small">Checkpoint includes actor/critic, optimizer, rewards and reward history. Actor export excludes the critic.</p>
+    </section>
+  </div>
+  <section class="card monitor">
+    <div class="section-head"><div><h2>Training reward — cumulative PPO updates</h2><p id="chart-range" class="muted small">No recorded rollouts</p></div><div class="chart-legend"><span>● Actual reward</span><span>● 25-update mean</span></div></div>
+    <div class="metrics"><div><span>Total updates</span><strong id="total-updates">0</strong></div><div><span>Latest reward</span><strong id="latest-reward">—</strong></div><div><span>25-update mean</span><strong id="mean-reward">—</strong></div><div><span>Returns / misses (last rollout)</span><strong id="hit-stat">—</strong></div></div>
+    <canvas id="reward-chart" width="1000" height="320" aria-label="Cumulative reward history"></canvas>
+    <p class="muted small">Raw game/event reward per 1,000 simulated actions, including the selected shot-practice mix but excluding training-only guidance. Compare rewards only with unchanged settings.</p>
+  </section>
+  <div class="ppo-grid monitor">
+    <section class="card arena"><div class="section-head"><h2>Learned policy preview</h2><span class="tag" id="preview-action">STAY</span></div>
+      <div class="preview-score"><span>COMPUTER <strong id="preview-left">0</strong></span><span id="preview-outcome">In play</span><span><strong id="preview-right">0</strong> PPO POLICY</span></div>
+      <canvas id="rl-game" width="640" height="360" aria-label="Current trained actor playing Pong"></canvas>
+      <div class="game-controls"><button id="preview-reset">New match</button><button class="primary" id="play-trained">Play trained policy vs computer</button></div>
+    </section>
+    <section class="card"><h2>Fixed-seed evaluation · normal games</h2>
+      <p class="muted small">12 full matches and 48 incoming shots, same seeds before and after training. Evaluation has no exploration and does not change weights.</p>
+      <div class="eval-row"><span>Initial actor</span><strong id="eval-base">—</strong></div><div class="eval-row"><span>Current float actor</span><strong id="eval-current">—</strong></div><div class="eval-row"><span>Current Q8.8 actor</span><strong id="eval-fixed">—</strong></div>
+      <p id="eval-status" class="muted small">No evaluation yet.</p><div class="actions"><button id="evaluate">Evaluate float &amp; Q8.8</button><button id="validate">Validate 3 × 500</button><button id="cancel-validation" disabled>Cancel</button></div>
+      <p id="validation-status" class="muted small">Large validation: three 500-match sets plus 500 incoming-shot tests/set, for float and Q8.8. Target 90% wins in each set.</p>
+      <table><thead><tr><th>Set</th><th>Float wins</th><th>Q8.8 wins</th><th>Float returns</th><th>Q8.8 returns</th></tr></thead><tbody id="validation-rows"></tbody></table>
+    </section>
+  </div>
+</div>
+<footer>Input order: ball x, ball y, velocity x, velocity y, right paddle y. Action: 0 = UP, 1 = STAY, 2 = DOWN. <a href="README.md">Protocol &amp; deployment guide</a></footer>
+</main>
+<!-- INLINE_SCRIPTS -->
+</body></html>
